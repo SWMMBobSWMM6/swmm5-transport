@@ -1,0 +1,128 @@
+{
+  "title": "swmm5-transport: the SWMM4 Transport block inside SWMM5",
+  "subtitle": "NSE 1.0000 against SWMM 4.4H's printed hydrographs on all 11 test networks, peaks within 0.28%.",
+  "byline": "Robert Dickinson, SWMM Enablement. Engine built 14 December 2026. App built 15 December 2026.",
+  "unique": [
+    "EPA SWMM 5.2.4 has three routing methods and none of them is Transport. ICM and PCSWMM do not offer the SWMM4 Transport solution either, as far as we know. Bob's SWMM 4.4H Workbench runs Transport itself, but with SWMM4's own objects and decks.",
+    "This app runs Transport's conduit routing with SWMM5's objects around it. Storage, pumps, controls and LID all stay in the model. It also shows, case by case, SWMM 4.4H's printed hydrographs beside three SWMM5 engines. We know of no other published side-by-side of that kind."
+  ],
+  "summaries": {
+    "one_sentence": "swmm5-transport runs SWMM 4.4H Transport routing inside SWMM5 and matches SWMM4's printed hydrographs on 11 networks with NSE 1.0000.",
+    "one_paragraph": "swmm5-transport adds FLOW_ROUTING TRANSPORT to EPA SWMM 5.2.4. Each conduit is routed the way SWMM 4.4H's Transport block routes it. Its full flow follows the slope of the total head, and its capacity runs to 1.076 times full flow before the pipe surcharges. Water a surcharged pipe cannot take waits at the upstream junction. Everything around the conduits stays SWMM5. Eleven networks were written both as SWMM4 decks and as SWMM5 files. Every hydrograph matches SWMM 4.4H with NSE 1.0000. With Transport off, the engine writes the same bytes as before in 160 of 160 runs. It is still a kinematic method. It has no backwater, no reverse flow and no pressure flow.",
+    "one_page": [
+      "SWMM4 shipped two ways to route a sewer. EXTRAN solved the full dynamic wave. TRANSPORT solved a kinematic wave, built for long runs at minute-long steps. SWMM5 carried EXTRAN forward as DYNWAVE. Its KINWAVE kept Transport's continuity equation, weights and all. It left three things behind.",
+      "Those three things are what swmm5-transport puts back. A conduit's full flow is recomputed every step from the slope of the total head along it. A pipe carries up to its maximum normal flow, 1.076 times full flow for a circle. Above that it carries exactly its full flow. The rest waits at the upstream junction and is offered again next step. When the continuity equation has no root, Transport's own fallback rules apply.",
+      "The code is one new C file, tranrout.c, plus hooks in ten SWMM5 files. Everything around the conduits stays SWMM5. Forks and loops go through Bob's KW/SF extension, which is on by default under Transport.",
+      "The reference is SWMM 4.4H itself, Wayne Huber's 2004 patch set, built with gfortran. Eleven networks were written twice from one description: as SWMM4 decks and as SWMM5 files. Every printed hydrograph matches with NSE 1.0000. Stock KINWAVE on the same files misses peaks by up to 10.95% and loses 12.95% of the volume where a pipe surcharges.",
+      "With Transport off, the engine is swmm5-kw byte for byte. That held in 160 of 160 runs. The WebAssembly build in this page writes the same .out bytes as a native build in 113 of 113 runs. Bob's corpus has 3,218 dynamic-wave models. Forced onto Transport, they finish in the same 1,782 cases as the KW/SF extension.",
+      "It is still a kinematic method. It has no water level, so it cannot model backwater or pressure flow. Use it to reproduce Transport-era work or to screen a network quickly. Never use it where tailwater decides the answer."
+    ],
+    "one_page_image": { "figure": "fig-result", "after": 3, "caption": "The surcharge case: TRANSPORT (teal) lies on SWMM 4.4H's printed hydrograph with NSE 1.0000. Stock KINWAVE loses 12.95% of the volume." },
+    "sections": {}
+  },
+  "questions_intro": "Try to answer each question before you read on. Working out an answer yourself helps you remember it. The answers are at the end.",
+  "questions": [
+    { "q": "A Transport pipe will carry 7.6% more than its full flow. Push a little more water at it and it carries less. Why?",
+      "a": "A closed pipe's Q(A) curve peaks before the pipe is full. For a circle the peak is 1.076 times full flow, at about 97% of the full area. Transport lets the inflow climb that curve to the peak. Past the peak there is no area that carries the inflow, so TRANS.FOR declares the pipe surcharged. It then runs full at its slope-based full flow, 1.0 times Qs. The difference is stored at the upstream junction, never lost. The capacity-rule figure shows the step from 1.076 to 1.0." },
+    { "q": "A kinematic wave has no water level. How can Transport let a pipe carry more when the water piles up at its upstream end?",
+      "a": "It reads the slope from the pipe's own two ends. Each pass computes WSLOPE = S0 + (y1 - y2)/L + (V1² - V2²)/(2gL) from the depths and velocities at the inlet and the outlet. A deeper inlet gives a steeper head slope and a larger full flow. The slope is never allowed below S0, and the full flow is under-relaxed by half between passes. On flat pipes at short steps the effect is large: EPA's pump_exam reaches 11.7 times the slope-based full flow." },
+    { "q": "In the 1,009 corpus models where all three engines finished, TRANSPORT floods in 75 and KINWAVE floods in 394. Is TRANSPORT better at holding water, or just different?",
+      "a": "Different. A surcharged junction under TRANSPORT keeps all of its excess without limit and releases it later through a pipe running full. That is Transport's SURGE2 rule, not a smarter hydraulic answer. More water reaches the outfalls, so TRANSPORT lands within 5% of DYNWAVE's outfall volume in 357 models against KINWAVE's 344. Peaks are another matter. A full pipe passes only its full flow, so TRANSPORT is within 5% of DYNWAVE's peak in only 204 models against KINWAVE's 292." },
+    { "q": "Matching SWMM 4.4H needed each SWMM5 inflow series moved one routing step earlier. Why is that not a fudge?",
+      "a": "The two programs read an external inflow at different instants. TRANS.FOR advances its clock first and takes the inflow at the end of the step. SWMM5 takes it at the start, for every routing method. Without the shift, the same hydraulics show up one minute late, a 0.28 cfs gap on the c2 rising limb. Moving the series one step earlier gives both engines the same inflow. Nothing in the routing changes. The engine keeps SWMM5's convention." }
+  ],
+  "sections": [
+    { "h": "Two blocks, and the one that was folded in",
+      "s": "SWMM5 kept Transport's continuity equation and dropped three things that made Transport Transport.",
+      "body": [
+        "The EPA's Storm Water Management Model already had a Transport block in its first version, in 1971. A dynamic-wave block, EXTRAN, joined it later. By SWMM3 in 1981 the model had both. EXTRAN solved the full dynamic wave, momentum and all. TRANSPORT solved a kinematic wave, cheap enough to run long records at steps of minutes.",
+        "The 1988 SWMM4 User's Manual, by Wayne Huber and Robert Dickinson, describes both blocks. Huber's 2004 patch set, SWMM 4.4H, is the last version of that code. It still compiles. We built it with gfortran for this work.",
+        "When SWMM5 was rewritten in C under Lew Rossman at the EPA, EXTRAN became DYNWAVE. TRANSPORT did not survive as a block. Its continuity equation is in kinwave.c, with the same 0.6 weights in time and space. Three things stayed behind in the Fortran.",
+        "The first is a full flow that follows the head. The second is a capacity that runs past full flow before the pipe surcharges. The third is a manhole that keeps surcharged water and gives it back. Put those three back and you have Transport again."
+      ] },
+    { "h": "What swmm5-transport is",
+      "s": "It is EPA SWMM 5.2.4 with one more routing method, built on the swmm5-kw engine and switched on by one line.",
+      "body": [
+        "swmm5-transport is a fourth routing method for EPA SWMM 5.2.4. You turn it on with FLOW_ROUTING TRANSPORT in the [OPTIONS] section. Stock EPA SWMM stops on that line with ERROR 205, and it should. The results are not kinematic wave.",
+        "Inside a conduit the routing is Transport's. Around the conduits everything is SWMM5. Storage units, dividers and pumps stay SWMM5. So do weirs, orifices and outlets. Control rules and water quality are SWMM5's. So are LID, RDII, groundwater and the binary output.",
+        "It is built on swmm5-kw v1.3, Bob's KW/SF extension. That extension lets kinematic wave split a junction among several outlets and iterate a directed loop. Under TRANSPORT both are on unless you say otherwise. Adverse conduits stay refused, as they are under kinematic wave."
+      ] },
+    { "h": "How a Transport conduit step works",
+      "s": "Each step recomputes the full flow from the head slope and caps the inflow at the maximum normal flow. Then one continuity equation gives the outlet.",
+      "figures": ["fig-mechanism"],
+      "body": [
+        "Start with one pipe and one routing step. Water arrives at the upstream junction. The pipe has to decide how much it takes, how full its inlet is, and what leaves its outlet.",
+        "First comes the full flow. Manning's equation gives a pipe its full flow from its slope. Transport replaces the bed slope with the slope of the total head along the pipe. That slope is the bed slope, plus the fall in depth from inlet to outlet over the length, plus the fall in velocity head.",
+        "A deeper inlet means a steeper head slope and a larger full flow. The slope is never allowed below the bed slope. The new full flow is averaged half and half with the last one. The step repeats up to four times, until the full flow changes by less than one part in ten thousand.",
+        "Next comes capacity. A closed pipe carries the most water just before it is full. For a circle that maximum is 1.076 times full flow. If the inflow is below the maximum, the pipe takes all of it. The inlet area then comes from the rising limb of the pipe's flow-area curve.",
+        "If the inflow is above the maximum, the pipe is surcharged. It takes exactly its slope-based full flow and runs full at its inlet. The rest stays at the upstream junction. Transport called that store SURGE2. It has no limit. Next step it is offered to the pipe again.",
+        "Last comes continuity. With the inlet known, one equation fixes the outlet area. It is the same finite-difference equation SWMM5's kinwave.c solves, with the same weights."
+      ] },
+    { "h": "The equation, and the gap it leaves",
+      "s": "A closed pipe's flow-area curve rises and falls, so continuity can have two answers, and Transport's capacity rule leaves a step at 1.076.",
+      "figures": ["fig-math", "fig-limits"],
+      "body": [
+        "Write the flow as a fraction ψ of the current full flow, and the area as a fraction α of the full area. Continuity then reads ψ(α) + C1 α + C2 = 0. C1 and C2 carry the inflow, the last step's areas and flows, the length and the time step.",
+        "For an open channel ψ rises all the way, and there is one answer. For a closed pipe ψ rises to its peak and then falls to 1.0 at full. A straight line can cut that curve twice. Transport resolved this by walking its table from last step's outlet area, in the direction the inlet had moved. It took the first crossing it met. swmm5-transport does the same with two brackets, one on each limb.",
+        "When there is no crossing at all, Transport has rules. If continuity wants more than the maximum, the outlet takes the inflow or the full flow. If it wants negative flow, the outlet takes zero. Otherwise last step's values stand.",
+        "The capacity rule leaves a visible step. A pipe can carry 1.076 times its full flow. Give it a little more and it carries 1.0 times. That is how TRANS.FOR reads, and swmm5-transport keeps it."
+      ] },
+    { "h": "Where the code sits",
+      "s": "One new file, tranrout.c, does the conduit step. Hooks in ten SWMM5 files turn it on and report it.",
+      "figures": ["fig-datapath"],
+      "body": [
+        "The whole change against swmm5-kw v1.3 is 12 files, 736 lines added and 2 removed. tranrout.c holds the conduit step, its settings and its report block. kinwave.c hands a conduit to it under TRANSPORT.",
+        "flowrout.c and stats.c let every junction store a surcharge. routing.c resolves the method before the network is sorted. project.c reads the keyword and report.c names it. swmm5.c exports two calls, one to switch Transport on and one to read its statistics.",
+        "A conduit with no slope or no full flow goes back to kinwave.c. So does one with a number that is not a number. That is how a deck with a NaN roughness ends in ERROR 103 rather than a crash.",
+        "The report gets two new tables. The conduit table gives each pipe's routing passes, its largest ratio of iterated to slope-based full flow, and its steps surcharged. The storage table gives each junction's hours surcharged and its peak stored volume."
+      ] },
+    { "h": "What was checked, and how",
+      "s": "Every printed SWMM 4.4H hydrograph on 11 networks matched with NSE 1.0000. With Transport off the engine is unchanged, and the browser build matches the native one byte for byte.",
+      "figures": ["fig-result", "fig-compare", "fig-corpus"],
+      "body": [
+        "The reference is SWMM 4.4H, not a textbook. A harness writes each network twice from one description. One copy is a Transport deck with manholes, conduits, a cutoff divider and R1 inflow cards. The other is a SWMM5 file. The two programs run, and every printed hydrograph is compared step by step at a 60 s routing step.",
+        "The eleven cases cover a pipe partly full, a pipe between full and maximum flow, and a pipe surcharging. Others test a confluence and a cutoff divider. Three cover twin barrels, a box and a trapezoid. Two test steep pipes and flat ones. On every printed element of every case TRANSPORT matches SWMM4 with NSE 1.0000. Peaks agree within 0.28% and volumes within 0.24%.",
+        "The surcharge bookkeeping agrees too. On the surcharge chain SWMM4 reports 1.74E+04 ft³ stored at its peak, 113 minutes surcharged. swmm5-transport reports 17,392.8 ft³ (about 492 m³) over 114 one-minute steps.",
+        "Stock KINWAVE on the same files misses peaks by up to 10.95% and loses 12.95% of the volume on the surcharge chain. DYNWAVE differs by up to 54.38%, because it is a different method, not a wrong one.",
+        "With Transport off the engine writes the same .out and .rpt bytes as swmm5-kw v1.3. That held in 160 runs on 40 networks in four settings. The WebAssembly build in this page writes the same .out bytes as a native musl build in 113 of 113 runs.",
+        "Last, every DYNWAVE model in Bob's 1729 corpus was forced to TRANSPORT. TRANSPORT and the KW/SF extension each finish the same 1,782 of 3,218 models. In the 1,009 where all three engines finished with flow to an outfall, TRANSPORT kept routing continuity within 1% in 770."
+      ] },
+    { "h": "What this does not show",
+      "s": "Transport has no water level. Backwater, reverse flow and pressure flow are outside it, and nothing floods.",
+      "body": [
+        "Transport cannot model backwater. A pump curve that reads a depth gets the normal-flow depth at its inlet node. A weir, orifice or outlet discharges free. An outfall stage is ignored. The report counts each of these in the model it is running.",
+        "Nothing runs backwards and nothing runs under pressure. A surcharged pipe passes its full flow and no more. That is why TRANSPORT's outfall peaks sit below dynamic wave's in most corpus models.",
+        "Nothing floods at a junction either. Surcharged water waits without limit. A model that floods under dynamic wave keeps that water under TRANSPORT. Whether to cap the store is an open decision.",
+        "The comparison with SWMM4 tests the conduit routing. Lift stations, storage units, the weir and tabular dividers and dry-weather flow were not compared. Under TRANSPORT those are SWMM5 objects, so the comparison would test a mapping between two programs.",
+        "Transport was written for steps of minutes. A dynamic-wave deck forced to TRANSPORT keeps its half-second step. On EPA's pump_exam that takes about 44 s against 9 s under KINWAVE, and the head-slope correction swings hard.",
+        "No person has reviewed the C changes line by line yet."
+      ] },
+    { "h": "How to use it",
+      "s": "Pick a model, run it through three engines, and read the hydrographs and the Transport tables side by side.",
+      "body": [
+        "On the Run tab, pick one of the eleven test networks, a real SWMM5 model or your own .inp. Press Run. The page runs the model three times in your browser: as DYNWAVE, as KINWAVE with the KW/SF extension, and as TRANSPORT.",
+        "The summary table gives each run's continuity error and flooding. It also gives the outfall peak, the outfall volume and the run time. The chart overlays any link or node from the three runs. For a test network it adds SWMM 4.4H's printed hydrograph. The Transport report block shows the conduit table and the surcharge storage table.",
+        "On the Verify tab, press Run all to route the eleven networks in this browser. The page compares each with SWMM4 again and with the native numbers. The Corpus tab holds the 3,218-model test. Export CSV saves the plotted series, and the Run tab saves the three .inp files, the reports and the SWMM4 deck."
+      ] },
+    { "h": "Related topics",
+      "s": "Six of Bob's other apps take this work further, check it, or answer the same question another way.",
+      "related": true,
+      "body": [] },
+    { "h": "AI use",
+      "s": "Claude built the engine change, the tests, this page and this essay. The checks behind every number are mechanical.",
+      "body": [
+        "swmm5-transport was built with Claude, Anthropic's AI model, on 14 and 15 December 2026. Robert (Bob) Dickinson asked for it and directed the work. He chose the problem and supplied the SWMM 4.4H source and the swmm5-kw engine it extends. Responsibility for the work is his.",
+        "Claude read the Transport Fortran and wrote tranrout.c and its hooks. It built SWMM 4.4H with gfortran, wrote the harness and the eleven paired networks, and wrote the null-effect and corpus scripts. It ran all of them, built the WebAssembly engine and wrote this page, its figures and this essay.",
+        "The checks are mechanical. Hydrographs are scored step by step against SWMM 4.4H's printed output. The .out and .rpt files are compared byte for byte against swmm5-kw v1.3. The corpus runs are counted by script. No person has yet reviewed the C changes line by line or rerun the SWMM4 comparisons independently."
+      ] }
+  ],
+  "related": [
+    { "name": "SWMM 4.4H Workbench", "url": "https://swmm44h-engine-swmm5-import.netlify.app", "why": "A check on this app's numbers. It runs the same SWMM 4.4H Transport block in WebAssembly, with 121 marked corrections and a SWMM5-to-SWMM4 converter.", "wiki": "wiki/entities/swmm44h-workbench.md" },
+    { "name": "The Rigid Column Test", "url": "https://rigid-column-test.netlify.app", "why": "The same question by another method: a full pipe between two fixed heads, the pressure flow Transport stores instead of modelling.", "wiki": "wiki/entities/rigid-column-test.md" },
+    { "name": "Kleinian SWMM", "url": "https://kleinian-swmm.netlify.app", "why": "The same engine on another question: generated networks run under the KW/SF extension that TRANSPORT uses for forks and loops.", "wiki": "wiki/entities/kleinian-swmm.md" },
+    { "name": "Agreement Is the Null", "url": "https://engine-ageement-is-the-null.netlify.app", "why": "The next step after this app. It puts the gap between two engines on one scale: the change in Manning's n that moves a result as far.", "wiki": "wiki/entities/agreement-is-the-null.md" },
+    { "name": "The Runoff Block", "url": "https://runoff-block.netlify.app", "why": "The same SWMM 4.4H lineage on the runoff side: one subcatchment run by SWMM 5.2.4, SWMM 1 and SWMM 4.4H.", "wiki": "wiki/entities/runoff-block.md" },
+    { "name": "SWMM Engine Map", "url": "https://swmm-engine-map.netlify.app", "why": "The map of Bob's other SWMM engines, with EPA SWMM 5.2.4 as the fixed point they are checked against.", "wiki": "wiki/entities/swmm-engine-map.md" }
+  ],
+  "run_link": "https://github.com/SWMMBobSWMM6/swmm5-transport"
+}

@@ -22,6 +22,19 @@ Inside a conduit the routing is Transport's. Around it everything is SWMM5: stor
 
 **The corpus.** The test was 3,218 DYNWAVE models from the 1729 corpus, each forced to TRANSPORT. TRANSPORT finishes exactly the models the KW/SF extension finishes, 1,782, and stops on the same refusals; most of the rest have an adverse conduit. In the 1,009 models where DYNWAVE, KINWAVE and TRANSPORT all finished with flow to an outfall, TRANSPORT keeps routing continuity within 1% in 770 (KINWAVE 699, DYNWAVE 618). It floods in 75 models against KINWAVE's 394, and lands nearer dynamic wave on outfall volume but not on peaks. Details: [docs/TRANSPORT.md](docs/TRANSPORT.md#the-corpus-what-if).
 
+## The app
+
+[`dist/swmm5-transport.html`](dist/swmm5-transport.html) is one self-contained page that runs a model three ways in one WebAssembly build of this engine: TRANSPORT, KINWAVE with the KW/SF extension, and DYNWAVE. It opens on the c3 surcharge case and shows the three runs side by side, with SWMM 4.4H's printed hydrograph for the eleven test networks. Drop your own `.inp` to run it the same way. The Verify tab reruns all eleven cases in the browser and scores them against SWMM4 (11 of 11 the same as the native build). The Doc tab carries the essay, also as [`dist/swmm5-transport-doc.docx`](dist/swmm5-transport-doc.docx); [`dist/swmm5-transport.md`](dist/swmm5-transport.md) is the technical summary for AI readers.
+
+| Path | |
+|---|---|
+| `wasm/swmm524tr.wasm` | this engine for wasm32-wasi (clang 18), sha256 `ac9b2532…`, identical `.out` bytes to a native musl build in 113 of 113 runs |
+| `wasm/trengine.js` | the browser driver (`TREngine`), kwengine.js plus `transport` |
+| `app/shell.html`, `app/tr_app.js` | the page |
+| `app/data.py`, `app/figures.py`, `app/doc/essay.json` | data, figures and essay; `app/tr_build.py` writes the page, `app/docx.js` the .docx, `app/complexity.js` the complexity record |
+
+`app/app.js` and `app/build.py` are still swmm5-kw's own app.
+
 ## The limits
 
 Transport has no water level. A TRANSPORT run reads a normal-flow depth wherever SWMM5 needs a depth: pump curves, regulators, control rules. It ignores outfall stages, and it never runs a pipe backwards or under pressure. The report counts each of these in the model it is running. A surcharged junction keeps its water without limit, as Transport did, so nothing floods: a model that floods under dynamic wave holds the water under TRANSPORT and releases it later. Transport was written for routing steps of minutes; a dynamic-wave deck forced to TRANSPORT at 0.5 s steps runs slowly, and on flat pipes its head-slope correction can swing far. Use TRANSPORT to reproduce or screen Transport-era work, never where backwater or pressure decides the answer.

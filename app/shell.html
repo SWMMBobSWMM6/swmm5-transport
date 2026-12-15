@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>swmm5-transport</title>
+<meta name="claude:search" content="A browser app that runs one SWMM5 stormwater model three ways in one WebAssembly engine: SWMM4 Transport block routing, kinematic wave and dynamic wave. It overlays hydrographs, compares them with printed SWMM 4.4H results on eleven test networks, and shows corpus statistics. Dark engineering dashboard with tabs for Run, Verify, Corpus, About and a long Doc essay.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="EPA SWMM 5.2.4 with the SWMM 4.4H Transport block's conduit routing, run beside KINWAVE and DYNWAVE in the browser and checked against SWMM4's printed hydrographs.">
+<meta name="color-scheme" content="dark light">
+<meta name="swmm5-transport-build" content="{{BUILD}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+{{KWCSS}}
+/* swmm5-transport: four inks. SWMM 4.4H reference (ink band), TRANSPORT teal,
+   KINWAVE amber, DYNWAVE violet; all from the theme tokens above. */
+:root{ --tr:var(--kw); --kwc:var(--epa); --s4:var(--f-ink); }
+.engs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+@media (max-width:640px){.engs{grid-template-columns:minmax(0,1fr)}}
+.engc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--field)}
+.engc label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:12.5px}
+.engc .what{font-size:11px;color:var(--ink-faint);margin-top:3px}
+.ess-sum{border:1px solid var(--panel-line);background:var(--panel);color:var(--panel-ink);border-radius:12px;padding:14px 18px;margin:0 0 20px;font-family:var(--font-ui);font-size:14.5px;line-height:1.55}
+.ess-sum h3{font:650 15px/1.3 var(--font-display);margin:12px 0 6px;color:var(--head)}
+.ess-sum h3:first-child{margin-top:0}
+article.essay .one{font-style:italic;color:var(--ink-dim);margin:-4px 0 12px}
+article.essay .qs li{margin-bottom:8px}
+.cbox{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+.tour-hl{position:fixed;border:2px solid var(--accent);border-radius:10px;box-shadow:0 0 0 9999px var(--scrim);z-index:25;pointer-events:none;transition:all .2s}
+.tour-tip{position:fixed;z-index:26;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;max-width:340px;box-shadow:0 12px 40px var(--shadow)}
+.tour-tip h3{margin:0 0 6px;font:650 15px/1.3 var(--font-display);color:var(--head)}
+.tour-tip p{margin:0 0 10px;font-size:13px}
+.swatch{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle}
+.small{font-size:11.5px}
+@media (max-width:640px){.lockup{flex-wrap:wrap}.lockup .pill{display:none}.lockup h1{font-size:22px}}
+.right{text-align:right}
+</style>
+<link rel="alternate" type="text/markdown" href="swmm5-transport.md">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="lockup">
+      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="3" y="9" width="9" height="22" rx="2" fill="none" stroke="var(--onheader)" stroke-width="2"/>
+        <rect x="4.5" y="21" width="6" height="8.5" fill="var(--tab-on)"/>
+        <path d="M12 15 L37 22 M12 24 L37 31" stroke="var(--onheader)" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M12 19.5 L37 27.5 L37 31 L12 24 Z" fill="var(--tab-on)" opacity=".55"/>
+      </svg>
+      <div>
+        <h1>swmm5-transport</h1>
+        <div class="sub">EPA SWMM 5.2.4 &middot; the SWMM 4.4H Transport block's conduit routing, with SWMM5 around it</div>
+      </div>
+      <span class="pill">v0.1 &middot; 5.2.4 + kw 1.3 + transport</span>
+    </div>
+    <div class="cluster">
+      <div class="seg" id="theme-toggle" role="group" aria-label="Colour theme">
+        <button data-t="dark" class="on" type="button">Dark</button><button data-t="light" type="button">Light</button><button data-t="auto" type="button">Auto</button>
+      </div>
+      <div class="seg" id="unit-toggle" role="group" aria-label="Units">
+        <button data-u="si" class="on" type="button">SI</button><button data-u="us" type="button">US</button>
+      </div>
+      <button class="hbtn" id="helpBtn" type="button" aria-label="How to use">?</button>
+      <button class="hbtn" id="tourBtn" type="button">Tour</button>
+      <button class="hbtn" id="gifBtn" type="button">Make a GIF</button>
+      <button class="hbtn" id="exportBtn" type="button">Export CSV</button>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    <div class="wrap" role="tablist" id="tablist">
+      <button role="tab" data-view="run" aria-selected="true">Run</button>
+      <button role="tab" data-view="verify" aria-selected="false" id="tabVerify">Verify</button>
+      <button role="tab" data-view="corpus" aria-selected="false">Corpus</button>
+      <button role="tab" data-view="about" aria-selected="false">About</button>
+      <button role="tab" data-view="doc" aria-selected="false">Doc</button>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap" id="app">
+
+<section class="view" id="view-run">
+  <div class="bench">
+    <div class="stack">
+      <div class="card" id="modelCard">
+        <p class="kicker">Model</p>
+        <h2>Pick a network, or drop your own .inp</h2>
+        <label class="f" for="modelSel">Model</label>
+        <select id="modelSel"></select>
+        <p class="muted small" id="modelNote" style="margin-top:8px"></p>
+        <div class="drop" id="drop">Drop a SWMM5 <code>.inp</code> here, or <label style="color:var(--accent);cursor:pointer;text-decoration:underline">choose a file<input type="file" id="fileIn" accept=".inp,.INP,.txt" hidden></label></div>
+      </div>
+      <div class="card" id="engCard">
+        <p class="kicker">Engines</p>
+        <h2>One engine, three routing methods</h2>
+        <p class="muted small">The same WebAssembly build runs all three. The page rewrites the file's <code>FLOW_ROUTING</code> line for each.</p>
+        <div class="engs" id="engines">
+          <div class="engc"><label><input type="checkbox" id="onTR" checked><span class="swatch" style="border-color:var(--tr)"></span>TRANSPORT</label><div class="what">SWMM4 Transport conduit routing (tranrout.c), forks split by HEAD, loops iterated</div></div>
+          <div class="engc"><label><input type="checkbox" id="onKW" checked><span class="swatch" style="border-color:var(--kwc);border-top-style:dotted"></span>KINWAVE</label><div class="what">SWMM5 kinematic wave with the KW/SF extension (HEAD, loops)</div></div>
+          <div class="engc"><label><input type="checkbox" id="onDW" checked><span class="swatch" style="border-color:var(--dw);border-top-style:dashed"></span>DYNWAVE</label><div class="what">SWMM5 dynamic wave, as EPA wrote it: the full St. Venant reference</div></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="runBtn" type="button">Run</button><button class="btn ghost" id="stopBtn" type="button" disabled>Stop</button><span class="muted small" id="runMsg"></span></div>
+        <div class="prog" title="progress"><span id="progBar" style="background:var(--accent)"></span></div>
+        <details class="more" id="dlBox"><summary>Downloads: the three .inp files, the reports, the SWMM4 deck</summary><div class="row" id="dlRow" style="margin-top:8px"></div></details>
+      </div>
+      <div class="card">
+        <p class="kicker">What TRANSPORT changes</p>
+        <div class="box panel small">
+          <p><b>Head slope.</b> Each step the full flow is recomputed: <code>Qf = Qs &radic;(WSLOPE/S0)</code>, <code>WSLOPE = S0 + (y1&minus;y2)/L + (V1&sup2;&minus;V2&sup2;)/(2gL)</code>, never below S0, half-relaxed, up to 4 passes.</p>
+          <p><b>Capacity.</b> A pipe takes inflow up to PSIMAX &times; Qf (1.076 for a circle). Above that it takes exactly Qs and the rest waits at the upstream junction.</p>
+          <p><b>Continuity.</b> &psi;(&alpha;) + C1&alpha; + C2 = 0, weights 0.6 and 0.6, the same equation as SWMM5's kinwave.c.</p>
+        </div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card" id="sumCard">
+        <p class="kicker">Results</p>
+        <h2 id="sumTitle">Run a model to compare the three methods</h2>
+        <div class="tablewrap"><table class="t" id="sumTable"><thead><tr><th>Engine</th><th>Status</th><th class="num">Continuity %</th><th class="num">Flooding</th><th class="num">Outfall peak</th><th class="num">Outfall volume</th><th class="num">Time</th></tr></thead><tbody><tr><td colspan="7" class="muted">Nothing run yet.</td></tr></tbody></table></div>
+        <p class="faint" id="sumUnits" style="margin-top:6px"></p>
+      </div>
+      <div class="card" id="chartCard">
+        <div class="row" style="justify-content:space-between"><div><p class="kicker">Hydrograph</p><h2 id="chartTitle" style="margin:0">&nbsp;</h2></div></div>
+        <div class="row" style="margin:8px 0">
+          <select id="kindSel" style="width:auto"><option value="link">Link</option><option value="node">Node</option></select>
+          <select id="objSel" class="objsel" style="width:auto;min-width:120px"></select>
+          <select id="varSel" style="width:auto"></select>
+        </div>
+        <div class="chartbox" id="chartBox"><svg id="chart" viewBox="0 0 880 340" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <div class="legend" id="legend"></div>
+        <p class="faint" id="chartNote" style="margin-top:6px"></p>
+      </div>
+      <div class="card" id="trCard">
+        <p class="kicker">From the TRANSPORT report</p>
+        <h2>The Transport block in the .rpt</h2>
+        <div class="tiles" id="trTiles"></div>
+        <details class="more" open><summary>Report lines written by tranrout.c</summary><pre class="code" id="trBlock" style="margin-top:8px">Run a model with TRANSPORT on.</pre></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-verify" hidden>
+  <div class="stack">
+    <div class="card">
+      <p class="kicker">Against SWMM 4.4H</p>
+      <h2>Eleven networks, written once for SWMM4 and once for SWMM5</h2>
+      <p>Each network was written from one description as a SWMM 4.4H Transport deck and as a SWMM5 file. SWMM 4.4H (Wayne Huber's 2004 patch set, built with gfortran) printed every hydrograph. Those printed numbers are stored in this page. The native columns were scored on 14 December 2026. <b>Run all in this browser</b> routes the eleven files again with the WebAssembly engine here and scores them against SWMM4 again.</p>
+      <p class="muted small">SWMM5 takes an external inflow at the start of a routing step and TRANS.FOR at its end, so each SWMM5 inflow series starts one 60 s step earlier. Scores: NSE of the hydrograph, then the largest peak and volume differences, over every printed element of the case.</p>
+      <div class="row" style="margin:10px 0"><button class="btn" id="verifyBtn" type="button">Run all in this browser</button><span class="muted small" id="verifyMsg"></span></div>
+      <div class="tablewrap"><table class="t" id="verifyTable"></table></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><p class="kicker">Null effect</p><h2>Transport off: the engine is unchanged</h2><div class="tiles" id="nullTiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><p class="muted small" style="margin-top:8px">With Transport off, swmm5-transport writes the same .out and .rpt bytes as swmm5-kw v1.3 on the 40 networks in its repository, in four KW/SF settings. swmm5-kw with its options off is stock EPA SWMM 5.2.4.</p></div>
+      <div class="card"><p class="kicker">This page's engine</p><h2>WebAssembly against native</h2><div class="tiles" id="wasmTiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><p class="muted small" style="margin-top:8px">The engine in this page writes the same .out bytes as a native musl build of the same source in 113 of 113 runs: the eleven cases in three methods plus the repository's networks.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-corpus" hidden>
+  <div class="stack">
+    <div class="card">
+      <p class="kicker">The 1729 corpus</p>
+      <h2>Every DYNWAVE model, forced to three methods</h2>
+      <p>Every model in SWMMBobSWMM6/1729-SWMM5-Models-2030 whose file says DYNWAVE was run three ways by the same native build on 14 December 2026: as written, forced to KINWAVE with the KW/SF extension, and forced to TRANSPORT. Models that read interface files were left out.</p>
+      <div class="tiles" id="corpTiles"></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h2>Where all three finished</h2><div class="chartbox" id="corpFig"></div><p class="muted small" style="margin-top:8px" id="corpCap"></p></div>
+      <div class="card"><h2>Why the rest did not finish</h2><div class="tablewrap"><table class="t" id="corpStops"></table></div><p class="muted small" style="margin-top:8px">ERROR 115 is an adverse conduit (reversal off). 200 is an input file stock 5.2.4 cannot read, mostly SWMM6 or 5.3 keywords. 133 is a pump at a fork, 141 an outfall with an outlet link, 139 a divider or a junction with a pump. Negative codes stopped without a report.</p></div>
+    </div>
+    <div class="card"><h2>Bands</h2><div class="tablewrap"><table class="t" id="corpBands"></table></div></div>
+  </div>
+</section>
+
+<section class="view" id="view-about" hidden>
+  <div class="grid2">
+    <div class="card">
+      <p class="kicker">About</p>
+      <h2>swmm5-transport v0.1</h2>
+      <p>EPA SWMM 5.2.4 with a fourth routing method, <code>FLOW_ROUTING TRANSPORT</code>: the SWMM 4.4H Transport block's conduit routing, with all of SWMM5's objects around it. It is built on swmm5-kw v1.3, the KW/SF extension, which lets kinematic wave split junctions and iterate loops.</p>
+      <p>The engine change is one new C file, <code>tranrout.c</code>, and hooks in ten SWMM5 files: 12 files, 736 lines added and 2 removed against swmm5-kw v1.3. Engine built 14 December 2026. This page built 15 December 2026.</p>
+      <h3>The engine in this page</h3>
+      <div class="tablewrap"><table class="t" id="aboutEngine"></table></div>
+      <h3>Turning it on in your own runs</h3>
+      <p class="small"><code>FLOW_ROUTING TRANSPORT</code> in [OPTIONS] (stock EPA stops on it with ERROR 205), or <code>;;KW_OPTIONS ROUTING=TRANSPORT</code> in a KINWAVE file (stock EPA reads a comment), or <code>swmm_setTransport(1)</code> before <code>swmm_open</code>.</p>
+      <h3>Sources</h3>
+      <ul class="small">
+        <li>Technical summary for AI and engineers: <a href="swmm5-transport.md" id="mdLink">swmm5-transport.md</a> (opens the copy inside this page when the file is not beside it)</li>
+        <li>Engine source, tests and results: <a href="https://github.com/SWMMBobSWMM6/swmm5-transport" target="_blank" rel="noopener">github.com/SWMMBobSWMM6/swmm5-transport</a></li>
+        <li>Base engine: <a href="https://github.com/SWMMBobSWMM6/swmm5-kw" target="_blank" rel="noopener">SWMMBobSWMM6/swmm5-kw</a> v1.3, EPA SWMM 5.2.4 plus the KW/SF extension</li>
+        <li>Reference: SWMM 4.4H, <a href="https://github.com/SWMMEnablement/WCH_2004_SWMM44H" target="_blank" rel="noopener">SWMMEnablement/WCH_2004_SWMM44H</a> (W. C. Huber's 2004 patch set): ROUTE.FOR, TRANS.FOR, FIRST.FOR</li>
+        <li>EPA SWMM 5.2.4: US EPA, public domain</li>
+        <li>Browser WASI shim: @bjorn3/browser_wasi_shim 0.4.2 (MIT or Apache-2.0)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <p class="kicker">AI use</p>
+      <h2>How this was made</h2>
+      <p>swmm5-transport was built with Claude, Anthropic's AI model, on 14 and 15 December 2026, at the request and under the direction of Robert (Bob) Dickinson. He chose the problem and supplied the SWMM 4.4H source and the swmm5-kw engine it extends. Responsibility for the work is his.</p>
+      <p><b>What Claude did.</b> It read the Transport Fortran and wrote <code>tranrout.c</code> and its hooks. It built SWMM 4.4H with gfortran, wrote the harness and the eleven paired networks, and wrote the null-effect and corpus scripts. It ran them all, built the WebAssembly engine and wrote this page, its figures and the Doc essay.</p>
+      <p><b>How the results were checked.</b> The checks are mechanical. Hydrographs are scored step by step against SWMM 4.4H's printed output. The .out and .rpt files are compared byte for byte against swmm5-kw v1.3, and WebAssembly against a native build. The corpus runs are counted by script. No person has yet reviewed the C changes line by line or rerun the SWMM4 comparisons independently.</p>
+      <h3>What this does not show</h3>
+      <p class="small">Transport has no water level: no backwater, no tailwater, no reverse flow, no pressure flow. A surcharged junction keeps its water without limit, so nothing floods at a junction. Use TRANSPORT to reproduce or screen Transport-era work, never where tailwater decides the answer.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="view-doc" hidden>
+  <div class="doc">
+    <nav class="toc" id="toc"></nav>
+    <div>
+      <div class="row" style="margin-bottom:14px"><a class="btn" id="docxBtn" href="swmm5-transport-doc.docx" download>Download the .docx</a><span class="faint">The same essay as a Word file. It sits beside this page on Netlify and in the repository's dist folder.</span></div>
+      <article class="essay" id="essay">{{ESSAY}}</article>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="prov">
+  <div class="wrap">
+    <span><b>Reference:</b> SWMM 4.4H printed hydrographs, NSE 1.0000 on 11 networks</span>
+    <span><b>Parity:</b> Transport off is swmm5-kw v1.3 byte for byte (160 of 160 runs)</span>
+    <span><b>What this does not show:</b> backwater, reverse flow or pressure flow</span>
+    <span><b>AI use:</b> built with Claude; see About</span>
+  </div>
+</footer>
+
+<div class="modal" id="welcome" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+    <h2 id="wTitle">SWMM4's Transport block, running inside SWMM5</h2>
+    <p class="muted" style="margin:0 0 6px">SWMM5 kept Transport's continuity equation but dropped its head-slope full flow, its capacity rule and its surcharge storage. swmm5-transport puts them back as <code>FLOW_ROUTING TRANSPORT</code>, with everything else SWMM5.</p>
+    <ol>
+      <li><b>Run</b> a test network, a real SWMM5 model or your own <code>.inp</code> as TRANSPORT, KINWAVE and DYNWAVE in this browser. Test networks also show SWMM 4.4H's printed hydrograph.</li>
+      <li><b>Verify</b> scores all eleven test networks against SWMM 4.4H again, here.</li>
+      <li><b>Corpus</b> shows 3,218 dynamic-wave models forced to all three methods.</li>
+      <li><b>Doc</b> explains how it works, with the numbers. <b>About</b> says who made it and how.</li>
+    </ol>
+    <p class="faint">Units: SI by default; the SI/US switch in the header converts the display. Press Tour for a walk round the page.</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="welcomeTour" type="button">Tour</button><button class="btn" id="welcomeClose" type="button">Start</button></div>
+  </div>
+</div>
+<div id="tourHL" class="tour-hl" hidden></div>
+<div id="tourTip" class="tour-tip" hidden role="dialog" aria-live="polite"><h3 id="tourT"></h3><p id="tourP"></p><div class="row" style="justify-content:space-between"><span class="faint" id="tourN"></span><span class="row"><button class="btn ghost" id="tourEnd" type="button">Close</button><button class="btn" id="tourNext" type="button">Next</button></span></div></div>
+
+<script id="wasm-tr" type="application/octet-stream">{{WASM}}</script>
+<script id="app-data" type="application/json">{{DATA}}</script>
+<script id="figs-data" type="application/json">{{FIGS}}</script>
+<script>{{SHIM}}</script>
+<script>{{ENGINE}}</script>
+<script>
+{{APPJS}}
+</script>
+<script type="text/markdown" id="app-md">{{APPMD}}</script>
+<script>
+document.getElementById("docxBtn").addEventListener("click",async e=>{if(!window.claude||typeof save!=="function")return;e.preventDefault();try{const r=await fetch("swmm5-transport-doc.docx");if(!r.ok)throw 0;save("swmm5-transport-doc.docx",await r.blob());}catch(_){e.currentTarget.textContent="The .docx is not beside this copy";}});
+document.getElementById("mdLink").addEventListener("click",async e=>{e.preventDefault();const a=e.currentTarget;let ok=false;try{const r=await fetch(a.getAttribute("href"),{method:"HEAD"});ok=r.ok;}catch(_){}if(ok){window.open(a.href,"_blank","noopener");return;}const t=document.getElementById("app-md").textContent;if(typeof save==="function"&&window.claude){save("swmm5-transport.md",new Blob([t],{type:"text/markdown"}));return;}const u=URL.createObjectURL(new Blob([t],{type:"text/plain;charset=utf-8"}));window.open(u,"_blank","noopener");});
+</script>
+<!-- BOBSWMM-FLEET-BAR:START -->
+<script defer id="bobswmm-fleet-bar" src="https://bobswmm-fleet.netlify.app/v1.js" data-app-name="swmm5-transport" data-units="SI"></script>
+<!-- BOBSWMM-FLEET-BAR:END -->
+</body>
+</html>

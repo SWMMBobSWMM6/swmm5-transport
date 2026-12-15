@@ -1,0 +1,246 @@
+{
+ "analyzer": "1.7.0",
+ "baseline": "HC-2026-11-10-h",
+ "date": "2026-12-15",
+ "own": {
+  "label": "what this work adds",
+  "files": 13,
+  "total": 58.2,
+  "groups": {
+   "size": 44.7,
+   "structure": 69,
+   "tests": 6,
+   "swmm": 79.8
+  },
+  "rows": [
+   {
+    "key": "bulk",
+    "name": "Bulk",
+    "value": 35016,
+    "anchor": 6607205,
+    "score": 43.3
+   },
+   {
+    "key": "branches",
+    "name": "Decisions",
+    "value": 811,
+    "anchor": 123080,
+    "score": 45.6
+   },
+   {
+    "key": "routines",
+    "name": "Routines",
+    "value": 282,
+    "anchor": 38818,
+    "score": 46.7
+   },
+   {
+    "key": "checks",
+    "name": "Test markers",
+    "value": 2,
+    "anchor": 27339,
+    "score": 6
+   },
+   {
+    "key": "stack",
+    "name": "Stack",
+    "value": 13,
+    "anchor": 31.573,
+    "score": 90.4
+   },
+   {
+    "key": "dependencies",
+    "name": "Dependencies",
+    "value": 8,
+    "anchor": 77,
+    "score": 75.4
+   },
+   {
+    "key": "formats",
+    "name": "Formats",
+    "value": 14,
+    "anchor": 43,
+    "score": 87.8
+   },
+   {
+    "key": "swmm",
+    "name": "SWMM vocabulary",
+    "value": 35,
+    "anchor": 226,
+    "score": 79.8
+   }
+  ]
+ },
+ "shipped": {
+  "label": "own plus the SWMM5 engine it extends",
+  "files": 90,
+  "total": 71.3,
+  "groups": {
+   "size": 64.2,
+   "structure": 79.3,
+   "tests": 6,
+   "swmm": 100
+  },
+  "rows": [
+   {
+    "key": "bulk",
+    "name": "Bulk",
+    "value": 273126,
+    "anchor": 6607205,
+    "score": 65.4
+   },
+   {
+    "key": "branches",
+    "name": "Decisions",
+    "value": 7360,
+    "anchor": 123080,
+    "score": 69.4
+   },
+   {
+    "key": "routines",
+    "name": "Routines",
+    "value": 1198,
+    "anchor": 38818,
+    "score": 62.3
+   },
+   {
+    "key": "checks",
+    "name": "Test markers",
+    "value": 2,
+    "anchor": 27339,
+    "score": 6
+   },
+   {
+    "key": "stack",
+    "name": "Stack",
+    "value": 14,
+    "anchor": 31.573,
+    "score": 91.2
+   },
+   {
+    "key": "dependencies",
+    "name": "Dependencies",
+    "value": 11,
+    "anchor": 77,
+    "score": 78.9
+   },
+   {
+    "key": "formats",
+    "name": "Formats",
+    "value": 14,
+    "anchor": 43,
+    "score": 87.8
+   },
+   {
+    "key": "swmm",
+    "name": "SWMM vocabulary",
+    "value": 226,
+    "anchor": 226,
+    "score": 100
+   }
+  ]
+ },
+ "page": {
+  "label": "the page's own code",
+  "files": 2,
+  "total": 48.4,
+  "groups": {
+   "size": 35.8,
+   "structure": 59.1,
+   "tests": 0,
+   "swmm": 66.2
+  },
+  "rows": [
+   {
+    "key": "bulk",
+    "name": "Bulk",
+    "value": 12475,
+    "anchor": 6607205,
+    "score": 32.5
+   },
+   {
+    "key": "branches",
+    "name": "Decisions",
+    "value": 296,
+    "anchor": 123080,
+    "score": 35
+   },
+   {
+    "key": "routines",
+    "name": "Routines",
+    "value": 163,
+    "anchor": 38818,
+    "score": 40.8
+   },
+   {
+    "key": "checks",
+    "name": "Test markers",
+    "value": 0,
+    "anchor": 27339,
+    "score": 0
+   },
+   {
+    "key": "stack",
+    "name": "Stack",
+    "value": 9,
+    "anchor": 31.573,
+    "score": 86.4
+   },
+   {
+    "key": "dependencies",
+    "name": "Dependencies",
+    "value": 2,
+    "anchor": 77,
+    "score": 60.4
+   },
+   {
+    "key": "formats",
+    "name": "Formats",
+    "value": 6,
+    "anchor": 43,
+    "score": 78.6
+   },
+   {
+    "key": "swmm",
+    "name": "SWMM vocabulary",
+    "value": 10,
+    "anchor": 226,
+    "score": 66.2
+   }
+  ]
+ },
+ "carries": [
+  [
+   "Routing methods in one WebAssembly engine",
+   "3 (TRANSPORT, KINWAVE + KW/SF, DYNWAVE)"
+  ],
+  [
+   "Test networks with SWMM 4.4H printed hydrographs",
+   "11"
+  ],
+  [
+   "SWMM 4.4H printed values carried",
+   "24,480"
+  ],
+  [
+   "SWMM5 example models",
+   "4"
+  ],
+  [
+   "Tabs",
+   "5 (Run, Verify, Corpus, About, Doc)"
+  ],
+  [
+   "Doc figures",
+   "7"
+  ],
+  [
+   "Corpus models in the what-if",
+   "3,218"
+  ],
+  [
+   "Test scripts",
+   "4 (harness, null effect, what-if, summary)"
+  ]
+ ]
+}
