@@ -1,0 +1,4 @@
+build/
+app/doc/out/
+__pycache__/
+*.pyc

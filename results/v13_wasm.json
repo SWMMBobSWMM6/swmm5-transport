@@ -1,0 +1,27 @@
+{
+ "wasm": "/home/claude/swmm5-kw/wasm/swmm524kw.wasm",
+ "networks": [
+  "tests/v13/adverse_outfall.inp",
+  "tests/v13/adverse_short.inp",
+  "tests/v13/area_gate.inp",
+  "tests/v13/area_reopened.inp",
+  "tests/v13/dummy_split.inp",
+  "tests/v13/inlet_steep.inp",
+  "tests/v13/loop_quality.inp",
+  "tests/v13/loop_tree.inp",
+  "tests/v13/loopactive_renamed.inp",
+  "tests/v13/split_pragma.inp",
+  "tests/v13/split_pragma_bad.inp",
+  "models/chain30.inp",
+  "models/chain34.inp",
+  "models/loop.inp",
+  "models/loopactive.inp",
+  "models/split.inp",
+  "models/storage.inp",
+  "models/diamond.inp",
+  "models/braid.inp"
+ ],
+ "runs": 287,
+ "identical": 287,
+ "differences": []
+}

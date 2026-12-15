@@ -1,0 +1,212 @@
+{
+ "analyzer": "1.7.0",
+ "baseline": "HC-2026-11-10-h",
+ "date": "2026-12-11",
+ "own": {
+  "label": "code this repository adds",
+  "files": 45,
+  "total": 65.1,
+  "groups": {
+   "size": 54.7,
+   "structure": 73.1,
+   "tests": 24.3,
+   "swmm": 83.2
+  },
+  "rows": [
+   {
+    "key": "bulk",
+    "name": "Bulk",
+    "value": 94381,
+    "anchor": 6607205,
+    "score": 53.9
+   },
+   {
+    "key": "branches",
+    "name": "Decisions",
+    "value": 2427,
+    "anchor": 123080,
+    "score": 57.4
+   },
+   {
+    "key": "routines",
+    "name": "Routines",
+    "value": 665,
+    "anchor": 38818,
+    "score": 55.9
+   },
+   {
+    "key": "checks",
+    "name": "Test markers",
+    "value": 23,
+    "anchor": 27339,
+    "score": 24.3
+   },
+   {
+    "key": "stack",
+    "name": "Stack",
+    "value": 13,
+    "anchor": 31.573,
+    "score": 90.4
+   },
+   {
+    "key": "dependencies",
+    "name": "Dependencies",
+    "value": 6,
+    "anchor": 77,
+    "score": 72.3
+   },
+   {
+    "key": "formats",
+    "name": "Formats",
+    "value": 14,
+    "anchor": 43,
+    "score": 87.8
+   },
+   {
+    "key": "swmm",
+    "name": "SWMM vocabulary",
+    "value": 48,
+    "anchor": 226,
+    "score": 83.2
+   }
+  ]
+ },
+ "shipped": {
+  "label": "the engine as shipped (EPA 5.2.4 solver + extension) and the repository's own code",
+  "files": 122,
+  "total": 74,
+  "groups": {
+   "size": 66.4,
+   "structure": 79.9,
+   "tests": 24.3,
+   "swmm": 100
+  },
+  "rows": [
+   {
+    "key": "bulk",
+    "name": "Bulk",
+    "value": 323962,
+    "anchor": 6607205,
+    "score": 67.3
+   },
+   {
+    "key": "branches",
+    "name": "Decisions",
+    "value": 8635,
+    "anchor": 123080,
+    "score": 71.2
+   },
+   {
+    "key": "routines",
+    "name": "Routines",
+    "value": 1543,
+    "anchor": 38818,
+    "score": 65
+   },
+   {
+    "key": "checks",
+    "name": "Test markers",
+    "value": 23,
+    "anchor": 27339,
+    "score": 24.3
+   },
+   {
+    "key": "stack",
+    "name": "Stack",
+    "value": 14.788,
+    "anchor": 31.573,
+    "score": 91.8
+   },
+   {
+    "key": "dependencies",
+    "name": "Dependencies",
+    "value": 9,
+    "anchor": 77,
+    "score": 76.7
+   },
+   {
+    "key": "formats",
+    "name": "Formats",
+    "value": 15,
+    "anchor": 43,
+    "score": 88.6
+   },
+   {
+    "key": "swmm",
+    "name": "SWMM vocabulary",
+    "value": 226,
+    "anchor": 226,
+    "score": 100
+   }
+  ]
+ },
+ "epa": {
+  "label": "stock EPA SWMM 5.2.4 src/solver",
+  "files": 77,
+  "total": 65,
+  "groups": {
+   "size": 61.5,
+   "structure": 69.2,
+   "tests": 0,
+   "swmm": 100
+  },
+  "rows": [
+   {
+    "key": "bulk",
+    "name": "Bulk",
+    "value": 224168,
+    "anchor": 6607205,
+    "score": 63.3
+   },
+   {
+    "key": "branches",
+    "name": "Decisions",
+    "value": 5975,
+    "anchor": 123080,
+    "score": 67.2
+   },
+   {
+    "key": "routines",
+    "name": "Routines",
+    "value": 871,
+    "anchor": 38818,
+    "score": 58.8
+   },
+   {
+    "key": "checks",
+    "name": "Test markers",
+    "value": 0,
+    "anchor": 27339,
+    "score": 0
+   },
+   {
+    "key": "stack",
+    "name": "Stack",
+    "value": 3.788,
+    "anchor": 31.573,
+    "score": 77
+   },
+   {
+    "key": "dependencies",
+    "name": "Dependencies",
+    "value": 4,
+    "anchor": 77,
+    "score": 67.9
+   },
+   {
+    "key": "formats",
+    "name": "Formats",
+    "value": 2,
+    "anchor": 43,
+    "score": 66.7
+   },
+   {
+    "key": "swmm",
+    "name": "SWMM vocabulary",
+    "value": 226,
+    "anchor": 226,
+    "score": 100
+   }
+  ]
+ }
+}

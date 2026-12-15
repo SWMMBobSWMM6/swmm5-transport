@@ -1,0 +1,37 @@
+{
+ "v12": "/home/claude/swmm5-kw/build/v12",
+ "v13": "/home/claude/swmm5-kw/build/kw131",
+ "networks": 29,
+ "runs": 830,
+ "differences": 2,
+ "rows": [
+  {
+   "net": "tests/owa_user/user2.inp",
+   "routing": "STEADY",
+   "mode": "311",
+   "features0": false,
+   "out_same": false,
+   "rpt_same": false,
+   "stats_a": "rc=0 split=6 back=0 allocs=155520 maxImb=796 loopSteps=0 meanSweeps=0.000 maxSweeps=0 nonConv=0 maxRes=0 headIt=5.63",
+   "stats_b": "rc=0 split=6 back=0 allocs=155520 maxImb=2.27e-13 loopSteps=0 meanSweeps=0.000 maxSweeps=0 nonConv=0 maxRes=0 headIt=5.63",
+   "first_rpt_diff": [
+    "  Flooding Loss ............        34.253        11.162",
+    "  Flooding Loss ............        16.187         5.275"
+   ]
+  },
+  {
+   "net": "tests/owa_user/user2.inp",
+   "routing": "STEADY",
+   "mode": "311",
+   "features0": true,
+   "out_same": false,
+   "rpt_same": false,
+   "stats_a": "rc=0 split=6 back=0 allocs=155520 maxImb=796 loopSteps=0 meanSweeps=0.000 maxSweeps=0 nonConv=0 maxRes=0 headIt=5.63",
+   "stats_b": "rc=0 split=6 back=0 allocs=155520 maxImb=2.27e-13 loopSteps=0 meanSweeps=0.000 maxSweeps=0 nonConv=0 maxRes=0 headIt=5.63\nex flatPass=0 flatGrade=0 flatVol=0 hglSteps=0 hglMax=0 strictN=0 strictMax=0 dummyNodes=0 gateFallback=0 inletLimited=0",
+   "first_rpt_diff": [
+    "  Flooding Loss ............        34.253        11.162",
+    "  Flooding Loss ............        16.187         5.275"
+   ]
+  }
+ ]
+}

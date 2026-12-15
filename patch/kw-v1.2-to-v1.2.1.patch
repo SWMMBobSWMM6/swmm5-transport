@@ -1,0 +1,28 @@
+diff --git a/src/solver/kwmod.c b/src/solver/kwmod.c
+index 76fd852..da01f70 100644
+--- a/src/solver/kwmod.c
++++ b/src/solver/kwmod.c
+@@ -423,7 +423,7 @@ static void allocate(int node)
+             }
+             if ( wSum <= 0.0 ) useArea = 0;   // cold start: fall back to capacity
+         }
+-        for ( iter = 0; iter < nOut + 1 && remaining > 0.0; iter++ )
++        for ( iter = 0; iter < 2 * nOut + 2 && remaining > 0.0; iter++ )
+         {
+             int capped = 0;
+             wSum = 0.0;
+@@ -437,7 +437,13 @@ static void allocate(int node)
+                 if ( branchCap(L) <= 0.0 ) w = 0.0;
+                 wSum += w;
+             }
+-            if ( wSum <= 0.0 ) break;
++            if ( wSum <= 0.0 )
++            {
++                // --- every outlet still open has zero weight (AREA: no upstream flow area last step)
++                //     while water is left: weigh the rest by capacity instead of leaving it at the node
++                if ( useArea ) { useArea = 0; continue; }
++                break;
++            }
+             for ( m = OutStart[node]; m < OutStart[node + 1]; m++ )
+             {
+                 int idx = m - OutStart[node];

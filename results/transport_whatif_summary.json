@@ -1,0 +1,168 @@
+{
+ "models": 3218,
+ "dw_finished": 2862,
+ "dw_timeout": 6,
+ "dw_crash": 9,
+ "dw_errors": {
+  "200": 284,
+  "61": 14,
+  "191": 8,
+  "145": 7,
+  "-11": 6,
+  "105": 6,
+  "timeout": 6,
+  "134": 5,
+  "107": 4,
+  "81": 4,
+  "141": 3,
+  "119": 2
+ },
+ "kw_finished": 1782,
+ "kw_timeout": 0,
+ "kw_crash": 9,
+ "kw_errors": {
+  "115": 1054,
+  "200": 284,
+  "133": 21,
+  "141": 17,
+  "61": 14,
+  "191": 8,
+  "139": 7,
+  "105": 6,
+  "-11": 5,
+  "107": 4,
+  "81": 4,
+  "-25": 3
+ },
+ "tr_finished": 1782,
+ "tr_timeout": 0,
+ "tr_crash": 11,
+ "tr_errors": {
+  "115": 1054,
+  "200": 284,
+  "133": 21,
+  "141": 17,
+  "61": 14,
+  "191": 8,
+  "-11": 7,
+  "139": 7,
+  "105": 6,
+  "107": 4,
+  "81": 4,
+  "-25": 3
+ },
+ "tr_only": [],
+ "kw_only": [],
+ "tr_crashes": [
+  [
+   "OpenSWMM_Code_Review_2026/5-crashes/CRASH-07-xsection-lookup-nan-index/CRASH-07_nan-diameter.inp",
+   -11
+  ],
+  [
+   "OpenSWMM_Code_Review_2026/5-crashes/CRASH-07-xsection-lookup-nan-index/CRASH-07_nan-initflow.inp",
+   -11
+  ],
+  [
+   "OpenSWMM_Code_Review_2026/4-io/IO-01-nan-inf-accepted-as-numbers/IO-01_nan-routing-step.inp",
+   -11
+  ],
+  [
+   "OpenSWMM_Code_Review_2026/4-io/IO-01-nan-inf-accepted-as-numbers/IO-01_nan-roughness.inp",
+   -11
+  ],
+  [
+   "OpenSWMM_Code_Review_2026/5-crashes/CRASH-03-curve-without-points/CRASH-03_empty-timeseries.inp",
+   -11
+  ],
+  [
+   "OpenSWMM_Code_Review_2026/5-crashes/CRASH-04-curve-id-only-line-count-pass/CRASH-04_curve-id-only.inp",
+   -11
+  ],
+  [
+   "OpenSWMM_Code_Review_2026/5-crashes/CRASH-04-curve-id-only-line-count-pass/CRASH-04_quoted-shape.inp",
+   -6
+  ],
+  [
+   "OpenSWMM_Code_Review_2026/5-crashes/CRASH-03-curve-without-points/CRASH-03_empty-curve.inp",
+   -11
+  ],
+  [
+   "NCIMM_Training/EPA-5.1.013-InfilTrench/infiltration4_longterm.inp",
+   -25
+  ],
+  [
+   "NCIMM_Training/EPA-5.1.013-InfilTrench/infiltration5_longerm.inp",
+   -25
+  ],
+  [
+   "OWA_EXTRAN/longTS_extran1.inp",
+   -25
+  ]
+ ],
+ "compared": 1009,
+ "dw_continuity": {
+  "<=10%": 33,
+  "<=1%": 618,
+  "n/a": 1,
+  "<=25%": 71,
+  "<=5%": 129,
+  ">25%": 157
+ },
+ "kw_continuity": {
+  "<=10%": 34,
+  "<=1%": 699,
+  "n/a": 1,
+  "<=5%": 195,
+  "<=25%": 45,
+  ">25%": 35
+ },
+ "tr_continuity": {
+  "<=5%": 132,
+  "<=1%": 770,
+  "n/a": 1,
+  "<=10%": 27,
+  "<=25%": 40,
+  ">25%": 39
+ },
+ "kw_vs_dw_outfall_peak": {
+  ">25%": 545,
+  "<=1%": 246,
+  "<=25%": 123,
+  "<=5%": 46,
+  "<=10%": 49
+ },
+ "kw_vs_dw_outfall_volume": {
+  ">25%": 474,
+  "<=1%": 203,
+  "<=5%": 141,
+  "<=25%": 126,
+  "<=10%": 65
+ },
+ "kw_vs_dw_peak_median_pct": -25.0,
+ "tr_vs_dw_outfall_peak": {
+  ">25%": 647,
+  "<=1%": 160,
+  "<=25%": 116,
+  "<=5%": 44,
+  "<=10%": 42
+ },
+ "tr_vs_dw_outfall_volume": {
+  ">25%": 454,
+  "<=1%": 228,
+  "<=5%": 129,
+  "<=25%": 116,
+  "<=10%": 82
+ },
+ "tr_vs_dw_peak_median_pct": -19.45,
+ "peak_nearer_dw": {
+  "kw": 331,
+  "tie": 406,
+  "tr": 272
+ },
+ "flooding_models": {
+  "kw_floods": 394,
+  "tr_floods": 75,
+  "dw_floods": 352
+ },
+ "tr_models_with_surcharge_storage": 457
+}

@@ -1,0 +1,41 @@
+{
+ "sample": 411,
+ "same": 404,
+ "different": [
+  [
+   "OpenSWMM_Code_Review_2026/5-crashes/CRASH-07-xsection-lookup-nan-index/CRASH-07_nan-initflow.inp",
+   -11,
+   -11
+  ],
+  [
+   "OpenSWMM_Code_Review_2026/4-io/IO-01-nan-inf-accepted-as-numbers/IO-01_nan-routing-step.inp",
+   -11,
+   103
+  ],
+  [
+   "OpenSWMM_Code_Review_2026/4-io/IO-01-nan-inf-accepted-as-numbers/IO-01_nan-roughness.inp",
+   -11,
+   103
+  ],
+  [
+   "OpenSWMM_Code_Review_2026/5-crashes/CRASH-03-curve-without-points/CRASH-03_empty-timeseries.inp",
+   -11,
+   -11
+  ],
+  [
+   "OpenSWMM_Code_Review_2026/5-crashes/CRASH-04-curve-id-only-line-count-pass/CRASH-04_curve-id-only.inp",
+   -11,
+   -11
+  ],
+  [
+   "OpenSWMM_Code_Review_2026/5-crashes/CRASH-04-curve-id-only-line-count-pass/CRASH-04_quoted-shape.inp",
+   -6,
+   -6
+  ],
+  [
+   "OpenSWMM_Code_Review_2026/5-crashes/CRASH-03-curve-without-points/CRASH-03_empty-curve.inp",
+   -11,
+   -11
+  ]
+ ]
+}

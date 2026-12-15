@@ -1,0 +1,46 @@
+3239 models, engine v1.1, run 31 Oct 2026 as two parallel lists (1297 + 1942); part 01 was resumed twice after container restarts, skipping records already written
+== dw_part00.log
+1297 models, 0 already done, 1297 to run, modes ['11']
+100/1297
+200/1297
+300/1297
+400/1297
+500/1297
+600/1297
+700/1297
+800/1297
+900/1297
+1000/1297
+1100/1297
+1200/1297
+done
+== dw_part01.log
+1942 models, 0 already done, 1942 to run, modes ['11']
+100/1942
+200/1942
+300/1942
+400/1942
+500/1942
+600/1942
+700/1942
+800/1942
+900/1942
+1000/1942
+1100/1942
+1200/1942
+1300/1942
+1400/1942
+1500/1942
+== dw_part01b.log
+1942 models, 1567 already done, 375 to run, modes ['11']
+100/375
+== dw_part01c.log
+1942 models, 1686 already done, 256 to run, modes ['11']
+100/256
+200/256
+INCONCLUSIVE SWMM5_NCIMM/1220_Nodes.inp
+INCONCLUSIVE SWMM5_NCIMM/4190_Nodes.inp
+INCONCLUSIVE SWMM5_NCIMM/669_Subs_4500_Nodes.inp
+INCONCLUSIVE SWMM5_NCIMM/indy_small.inp
+INCONCLUSIVE Simon_EPA/Session38_100_Control_Rules.inp
+done

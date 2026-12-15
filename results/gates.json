@@ -1,0 +1,128 @@
+{
+ "date": "2026-12-10",
+ "build": "/home/claude/swmm5-kw/build/kw131",
+ "gates": [
+  [
+   "Null effect: networks with nothing to split or loop, modes 0/0, 1/1, 2/1, 3/1 against stock",
+   "32 runs on 8 networks, 0 differences (.out bytes, .rpt bar clock lines)",
+   true
+  ],
+  [
+   "Stock refusals: options off reproduce stock's ERROR 133 / 131; options on run the network",
+   "14 cases (ERROR 133: 10, ERROR 131: 4), KINWAVE and STEADY, all as expected",
+   true
+  ],
+  [
+   "Order independence: [JUNCTIONS] and [CONDUITS] shuffled, 3 seeds, HEAD + loops",
+   "7 of 7 networks: link peaks and continuity identical",
+   true
+  ],
+  [
+   "Outlet count and position: one junction with 63, 64, 65, 66 and 130 outlets, a 0.1 cfs-limited outlet first, 64th, 65th and last, three rules, KINWAVE and STEADY",
+   "90 runs: largest allocation gap 1.1e-13 cfs, no flooding, outflow volume the same wherever the limited outlet sits",
+   true
+  ],
+  [
+   "Fan-out: 64, 65, 66 and 130 outlets from one junction, one capped by a flow limit and moved through the list, three rules, KINWAVE and STEADY",
+   "78 runs, 0 failures: largest allocation gap 1.2e-13 cfs, no flooding, outlet peaks unchanged by position (largest change 0 cfs)",
+   true
+  ],
+  [
+   "Regulators and adverse conduits (v1.2): 6 networks with weirs, an orifice and an outlet leaving a junction, and one conduit drawn uphill; refusals, conservation, all three rules, order, the split recomputed in Python, the reversed conduit against the same chain drawn downhill in stock 5.2.4",
+   "72 checks, 0 failures; 255 periods split independently in Python, largest difference 2e-06 cfs; reversed chain identical to stock with the flow sign flipped",
+   true
+  ],
+  [
+   "Conservation: largest gap between flow allocated and flow available at any split junction, any step, three rules",
+   "6e-14 cfs over 21 runs",
+   true
+  ],
+  [
+   "WebAssembly: swmm524kw.wasm against a native musl build, every network (test and regulator networks), every mode including reversal",
+   "115 of 115 .out files byte-identical",
+   true
+  ],
+  [
+   "WebAssembly: swmm524.wasm (stock) against native musl stock",
+   "23 of 23 .out files byte-identical",
+   true
+  ],
+  [
+   "Reproducible build: swmm524kw.wasm rebuilt by tools/build.sh",
+   "byte-identical to wasm/swmm524kw.wasm",
+   true
+  ],
+  [
+   "Reproducible build: swmm524.wasm rebuilt by tools/build.sh",
+   "byte-identical to wasm/swmm524.wasm",
+   true
+  ],
+  [
+   "Patch: patch/swmm524-kw.patch on pristine EPA v5.2.4 reproduces src/",
+   "src/ = pristine v5.2.4 + patch, byte for byte (11 files)",
+   true
+  ],
+  [
+   "v1.3: every option off (KWFEATURES=0 given) against no v1.3 setting at all",
+   "46 run pairs, 0 .out differences",
+   true
+  ],
+  [
+   "v1.3: a ;;KW_OPTIONS SPLIT=HEAD LOOP=ON line in [OPTIONS]",
+   "file alone runs (same .out as KWSPLIT=1 KWLOOP=1); KWSPLIT=0 from the caller wins (ERROR 133); stock EPA reads it as a comment (same .out and errors as without it)",
+   true
+  ],
+  [
+   "v1.3: LOOP_SCOPE on four loop networks",
+   "4 of 4 .out files byte-identical to full sweeps",
+   true
+  ],
+  [
+   "v1.3: STRICT_KW + KW_STORAGE, routing continuity on every kinematic-wave test network (stock 5.2.4 reaches -10.18%)",
+   "20 networks, largest |error| 0.003%",
+   true
+  ],
+  [
+   "v1.2.1 fix: AREA with an outlet of zero flow area left open (overflow pipe reopened by a control rule; v1.2 strands 14.8 cfs and floods 3.718 ac-ft)",
+   "flooding HEAD 0.402, CAPACITY 0.402, AREA 0.402 ac-ft (the 40 closed minutes); largest allocation gap 3.6e-15 cfs",
+   true
+  ],
+  [
+   "v1.3: options in WebAssembly against native musl (seven networks, every option at least once)",
+   "7 of 7 .out files byte-identical",
+   true
+  ]
+ ],
+ "engines": [
+  [
+   "kwswmm",
+   564752,
+   "e85611dab5ecdd74d73dedf5814462f1567ec63d907b14f5239bdd77e432af8e"
+  ],
+  [
+   "kwswmm-musl",
+   562016,
+   "e9ebedc4aa5f74c5a6a66fa02f4fa08cedca6c78fdfddd026e1eee6071b84618"
+  ],
+  [
+   "stockseq",
+   531224,
+   "61a4ed30e8dc00b167a68fcaaba4b05f27d8f201831c281710432add4375b552"
+  ],
+  [
+   "stockseq-musl",
+   520352,
+   "7da2fbdac3c54e52ed6f118b5dbeee20aa4b4860d5b9f14381fcf6eed54cdc9d"
+  ],
+  [
+   "swmm524.wasm",
+   840503,
+   "9714657c0306f5673e287dbd1f71f371f8f3285fa8ad5542f0285db33f7f455f"
+  ],
+  [
+   "swmm524kw.wasm",
+   878141,
+   "24252951470fd00d963e8ebf3723007c32c0d86c549861b0c15f213c1795ac9d"
+  ]
+ ]
+}

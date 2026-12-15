@@ -1,0 +1,230 @@
+{
+ "141": {
+  "models": 230,
+  "m111f16": {
+   "rc": {
+    "141": 20,
+    "0": 205,
+    "133": 4,
+    "timeout": 1
+   },
+   "errors": {
+    "141": 20,
+    "133": 4
+   },
+   "ran": 204,
+   "within_1pct": 181,
+   "from_1_to_5": 7,
+   "beyond_5": 16,
+   "largest": [
+    [
+     -4015.146,
+     "XPSWMM/SM2.inp"
+    ],
+    [
+     -4015.038,
+     "XPSWMM/Sm22.inp"
+    ],
+    [
+     -86.252,
+     "EPA/simple_two_pump_model.inp"
+    ],
+    [
+     -86.252,
+     "Hydraulics/simple_two_pump_model.inp"
+    ],
+    [
+     -72.703,
+     "XPSWMM/DETAIL12.inp"
+    ],
+    [
+     -35.475,
+     "AD_SSF/ForceMains.inp"
+    ]
+   ],
+   "examples": {
+    "141": [
+     "OpenSWMM_Code_Review_2026/1-numerical/NUM-19-outfall-two-way-flow-not-booked/NUM-19_outfall-inflow.inp",
+     "OpenSWMM_Code_Review_2026/1-numerical/NUM-19-outfall-two-way-flow-not-booked/NUM-19_skip-steady.inp",
+     "OpenSWMM_Code_Review_2026/3-boundary/BND-03-outfall-backflow-concentration-ignored/BND-03_concen-only.inp",
+     "OpenSWMM_Code_Review_2026/3-boundary/BND-03-outfall-backflow-concentration-ignored/BND-03_concen-and-flow.inp"
+    ],
+    "133": [
+     "XPSWMM/ALVISO.inp",
+     "EPA/17100_H&H_Dummy_Link_Elements (1).inp",
+     "EPA/17100_H&H_Dummy_Link_Elements (2).inp",
+     "EPA/17100_H&H_Dummy_Link_Elements(1).inp"
+    ],
+    "timeout": [
+     "Simon_EPA/Session38_100_Control_Rules.inp"
+    ]
+   }
+  }
+ },
+ "115": {
+  "models": 1054,
+  "m11f16": {
+   "rc": {
+    "0": 996,
+    "133": 51,
+    "141": 5,
+    "timeout": 2
+   },
+   "errors": {
+    "133": 53,
+    "141": 5
+   },
+   "ran": 995,
+   "within_1pct": 662,
+   "from_1_to_5": 141,
+   "beyond_5": 192,
+   "largest": [
+    [
+     -100000.741,
+     "XPSWMM/TREVOR.inp"
+    ],
+    [
+     -12462.522,
+     "XPSWMM/WJZJJJJJ.inp"
+    ],
+    [
+     -11077.872,
+     "XPSWMM/BOXP2.inp"
+    ],
+    [
+     -11077.872,
+     "XPSWMM/BOXP2_v2.2.inp"
+    ],
+    [
+     -5711.885,
+     "XPSWMM/HYD1H-3A.inp"
+    ],
+    [
+     -5710.296,
+     "XPSWMM/BTEMP.inp"
+    ]
+   ],
+   "examples": {
+    "133": [
+     "XPSWMM/TEST2.inp",
+     "Hydraulics/EXAM2_WITH_DUMMY_LINK_SW5.inp",
+     "XPSWMM/Projtest.inp",
+     "XPSWMM/CALIBR.inp"
+    ],
+    "141": [
+     "EPA/High_Low_Flow.inp",
+     "Hydraulics/High_Low_Flow.inp",
+     "SWMM5_NCIMM/8_Subs.inp",
+     "SWMM5_NCIMM/534_Node_Tunnel_Network_300_Subs.inp"
+    ],
+    "timeout": [
+     "SWMM5_NCIMM/669_Subs_4500_Nodes.inp",
+     "Simon_EPA/Session38_100_Control_Rules.inp"
+    ]
+   }
+  },
+  "m111f16": {
+   "rc": {
+    "0": 984,
+    "133": 65,
+    "141": 3,
+    "timeout": 2
+   },
+   "errors": {
+    "133": 65,
+    "141": 3
+   },
+   "ran": 983,
+   "within_1pct": 732,
+   "from_1_to_5": 108,
+   "beyond_5": 143,
+   "largest": [
+    [
+     -100000.741,
+     "XPSWMM/TREVOR.inp"
+    ],
+    [
+     -12462.507,
+     "XPSWMM/WJZJJJJJ.inp"
+    ],
+    [
+     -11077.832,
+     "XPSWMM/BOXP2.inp"
+    ],
+    [
+     -11077.832,
+     "XPSWMM/BOXP2_v2.2.inp"
+    ],
+    [
+     -5709.285,
+     "XPSWMM/BTEMP.inp"
+    ],
+    [
+     -5709.285,
+     "XPSWMM/416.inp"
+    ]
+   ],
+   "examples": {
+    "133": [
+     "XPSWMM/CHECK1.inp",
+     "XPSWMM/CHECK1A.inp",
+     "XPSWMM/CHECK1B.inp",
+     "XPSWMM/CHECK1C.inp"
+    ],
+    "141": [
+     "SWMM5_NCIMM/8_Subs.inp",
+     "SWMM5_NCIMM/534_Node_Tunnel_Network_300_Subs.inp",
+     "SWMM5_NCIMM/many_gages.inp"
+    ],
+    "timeout": [
+     "SWMM5_NCIMM/669_Subs_4500_Nodes.inp",
+     "Simon_EPA/Session38_100_Control_Rules.inp"
+    ]
+   }
+  }
+ },
+ "strict": {
+  "models": 333,
+  "compared": 332,
+  "within_1pct": 180,
+  "from_1_to_5": 35,
+  "beyond_5": 117,
+  "better": 277,
+  "rc": {
+   "0": 332,
+   "timeout": 1
+  },
+  "largest": [
+   [
+    -100000.741,
+    -100000.0,
+    "XPSWMM/TREVOR.inp"
+   ],
+   [
+    -12462.522,
+    -12462.502,
+    "XPSWMM/WJZJJJJJ.inp"
+   ],
+   [
+    -11077.872,
+    -11077.778,
+    "XPSWMM/BOXP2.inp"
+   ],
+   [
+    -11077.872,
+    -11077.778,
+    "XPSWMM/BOXP2_v2.2.inp"
+   ],
+   [
+    -5711.885,
+    -5710.53,
+    "XPSWMM/HYD1H-3A.inp"
+   ],
+   [
+    -5710.296,
+    -5707.118,
+    "XPSWMM/BTEMP.inp"
+   ]
+  ]
+ }
+}
