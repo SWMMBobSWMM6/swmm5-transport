@@ -230,6 +230,14 @@ v1.1, the what-if pass in all three rules. `tools/build.sh` rebuilds the new `sw
 what-if rerun; later that day v1.3's options, the v1.2 equivalence check, five new gates, the
 WebAssembly and app checks, and the FLAT what-if passes.
 
+**15 December 2026** (v1.3.1): ENVELOPE's inlet area put on the rising limb. v1.3 and v1.3.1 compared
+with ENVELOPE off on all 40 networks in `models/` and `tests/`, in four mode settings with no option
+and with four sets of the other ten (800 runs, 0 `.out` differences); with ENVELOPE on, 14 of 80 runs
+change, every one a network whose inflow enters the band between full and peak flow. Every gate rerun
+(`tools/gates.py`). New checks: `tools/envelope_shapes.c` (13 shapes, the fixed area within 2.8e-11 of
+the full area of an independent bisection) and `tools/envelope_swmm4.py` (SWMM 4.4H's printed
+hydrographs, `results/envelope_swmm4.json`).
+
 ## What a person has not checked
 
 The C changes have not been reviewed line by line by anyone but their author (Claude). The gates

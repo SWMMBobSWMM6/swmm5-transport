@@ -1,5 +1,5 @@
 diff --git a/src/solver/flowrout.c b/src/solver/flowrout.c
-index 73f5f67..761763a 100644
+index 73f5f67..1bee428 100644
 --- a/src/solver/flowrout.c
 +++ b/src/solver/flowrout.c
 @@ -34,6 +34,8 @@
@@ -39,7 +39,7 @@ index 73f5f67..761763a 100644
 +                if ( kwmod_isSplitNode(j) && Node[j].degree > 1 ) nMulti++;
 +            report_writeLine("");
 +            report_writeLine("*******************************************");
-+            report_writeLine("KW/SF extension v1.3 (modified engine, kwmod.c)");
++            report_writeLine("KW/SF extension v1.3.1 (modified engine, kwmod.c)");
 +            report_writeLine("*******************************************");
 +            if ( KwFromPragma || KwPragmaBad[0] )
 +            {
@@ -496,10 +496,10 @@ index 73f5f67..761763a 100644
 +    return (int)(steps + 0.5);
 +}
 diff --git a/src/solver/funcs.h b/src/solver/funcs.h
-index f287483..3a3e09a 100644
+index f287483..ce61f5f 100644
 --- a/src/solver/funcs.h
 +++ b/src/solver/funcs.h
-@@ -215,6 +215,71 @@ double  landuse_getWashoffLoad(int landuse, int p, double area,
+@@ -215,6 +215,72 @@ double  landuse_getWashoffLoad(int landuse, int p, double area,
  double  landuse_getAvgBmpEffic(int j, int p);
  double  landuse_getCoPollutLoad(int p, double washoff[]);
  
@@ -518,6 +518,7 @@ index f287483..3a3e09a 100644
 +int     kwmod_init(void);
 +void    kwmod_close(void);
 +int     kwmod_canSplit(int node);
++double  kwmod_risingAofS(TXsect* xsect, double s);   // v1.3.1, ENVELOPE inlet area
 +void    kwmod_markSplitNode(int node);
 +int     kwmod_isSplitNode(int node);
 +int     kwmod_isRegNode(int node);
@@ -611,7 +612,7 @@ index c0f7a0d..55875c2 100644
          // --- check if line begins with a new section heading
          if ( *tok == '[' )
 diff --git a/src/solver/kinwave.c b/src/solver/kinwave.c
-index cafa2e3..8b756f1 100644
+index cafa2e3..3bad6d7 100644
 --- a/src/solver/kinwave.c
 +++ b/src/solver/kinwave.c
 @@ -87,6 +87,10 @@ int kinwave_execute(int j, double* qinflow, double* qoutflow, double tStep)
@@ -649,14 +650,19 @@ index cafa2e3..8b756f1 100644
      // --- compute evaporation and infiltration loss rate
      q3 = link_getLossRate(j, KW, qin*Qfull, tStep) / Qfull;
  
-@@ -108,8 +129,16 @@ int kinwave_execute(int j, double* qinflow, double* qoutflow, double tStep)
+@@ -108,8 +129,21 @@ int kinwave_execute(int j, double* qinflow, double* qoutflow, double tStep)
      a1 = Conduit[k].a1 / Afull;
      a2 = Conduit[k].a2 / Afull;
  
 +    // --- ENVELOPE: inlet area on the rising limb of S(A), up to its peak
++    //     (v1.3.1: between full and maximum flow xsect_getAofS returns the
++    //     falling-limb area -- circ_getAofS returns aFull, invLookup searches
++    //     the table above its maximum, generic_getAofS brackets [aMax, aFull] --
++    //     so the rising-limb area is found by bisection on [0, aMax])
 +    if ( KwFeatures & KWF_ENVELOPE )
 +    {
 +        if ( qin >= Beta1 * pXsect->sMax ) ain = xsect_getAmax(pXsect) / Afull;
++        else if ( qin/Beta1 > pXsect->sFull ) ain = kwmod_risingAofS(pXsect, qin/Beta1) / Afull;
 +        else ain = xsect_getAofS(pXsect, qin/Beta1) / Afull;
 +        if ( ain > 1.0 ) ain = 1.0;
 +    }
@@ -667,7 +673,7 @@ index cafa2e3..8b756f1 100644
  
      // --- get normalized inlet area corresponding to inlet flow
      else ain = xsect_getAofS(pXsect, qin/Beta1) / Afull;
-@@ -146,11 +175,37 @@ int kinwave_execute(int j, double* qinflow, double* qoutflow, double tStep)
+@@ -146,11 +180,37 @@ int kinwave_execute(int j, double* qinflow, double* qoutflow, double tStep)
              report_writeErrorMsg(ERR_KINWAVE, Link[j].ID);
              return 1;
          }
@@ -707,7 +713,7 @@ index cafa2e3..8b756f1 100644
      }
  
      // --- save new flows and areas
-@@ -191,6 +246,11 @@ int solveContinuity(double qin, double ain, double* aout)
+@@ -191,6 +251,11 @@ int solveContinuity(double qin, double ain, double* aout)
      double fLo, fHi;                   // lower/upper bounds on f
      double tol = EPSIL;                // absolute convergence tol.
  
@@ -721,10 +727,10 @@ index cafa2e3..8b756f1 100644
      // --- set upper bound to area at full flow
 diff --git a/src/solver/kwmod.c b/src/solver/kwmod.c
 new file mode 100644
-index 0000000..cc62be0
+index 0000000..79269da
 --- /dev/null
 +++ b/src/solver/kwmod.c
-@@ -0,0 +1,1038 @@
+@@ -0,0 +1,1057 @@
 +//-----------------------------------------------------------------------------
 +//   kwmod.c
 +//
@@ -868,6 +874,25 @@ index 0000000..cc62be0
 +    }
 +    if ( CountInlet ) StatInletLimited += 1.0;
 +    return lo * nb;
++}
++
++//=============================================================================
++//  v1.3.1: the area on the rising limb of S(A) that carries section factor s,
++//  for sFull < s < sMax, by bisection on [0, aMax] where S(A) rises.
++//  xsect_getAofS returns the falling-limb area there (see kinwave.c, ENVELOPE).
++double kwmod_risingAofS(TXsect* xsect, double s)
++{
++    double lo = 0.0, hi = xsect_getAmax(xsect), mid;
++    int i;
++    if ( s <= 0.0 ) return 0.0;
++    if ( s >= xsect->sMax ) return hi;
++    for ( i = 0; i < 60; i++ )
++    {
++        mid = 0.5 * (lo + hi);
++        if ( xsect_getSofA(xsect, mid) < s ) lo = mid; else hi = mid;
++        if ( hi - lo <= 1.0e-10 * xsect->aFull ) break;
++    }
++    return 0.5 * (lo + hi);
 +}
 +
 +static double branchQ(int L, double y, double cap)

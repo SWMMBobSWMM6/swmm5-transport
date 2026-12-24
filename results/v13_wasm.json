@@ -1,5 +1,5 @@
 {
- "wasm": "/home/claude/swmm5-kw/wasm/swmm524kw.wasm",
+ "wasm": "/home/claude/work/env/v131/swmm524kw.wasm",
  "networks": [
   "tests/v13/adverse_outfall.inp",
   "tests/v13/adverse_short.inp",

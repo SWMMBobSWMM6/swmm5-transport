@@ -1,4 +1,4 @@
-/* swmm5-transport app: one WebAssembly build of EPA SWMM 5.2.4 + KW/SF v1.3 + FLOW_ROUTING TRANSPORT,
+/* swmm5-transport app: one WebAssembly build of EPA SWMM 5.2.4 + KW/SF v1.3.1 + FLOW_ROUTING TRANSPORT,
    run as TRANSPORT, KINWAVE (KW/SF HEAD + loops) and DYNWAVE side by side, with SWMM 4.4H's printed
    hydrographs for the eleven test networks. Engines run on the main thread in ~28 ms slices. */
 'use strict';
@@ -428,7 +428,7 @@ async function aboutEngine() {
   const u = b64bytes('#wasm-tr'), h = await sha256(u);
   const ok = h && h === WASM_SHA;
   $('#aboutEngine').innerHTML = `<tbody><tr><td>File</td><td><code>swmm524tr.wasm</code>, ${u.length.toLocaleString()} bytes</td></tr><tr><td>SHA-256</td><td><code style="word-break:break-all">${esc(h || 'not available in this browser')}</code> ${ok ? '<span class="tag ok">matches wasm/ in the repository</span>' : h ? '<span class="tag warn">differs</span>' : ''}</td></tr>` +
-    `<tr><td>Built from</td><td>swmm5-transport v0.1 source (EPA 5.2.4 + KW/SF v1.3 + tranrout.c), clang 18 for wasm32-wasi</td></tr><tr><td>Exports</td><td><code>swmm_setTransport</code>, <code>swmm_getTransportStats</code>, the KW/SF calls and the usual SWMM API</td></tr></tbody>`;
+    `<tr><td>Built from</td><td>swmm5-transport v0.1 source (EPA 5.2.4 + KW/SF v1.3.1 + tranrout.c), clang 18 for wasm32-wasi</td></tr><tr><td>Exports</td><td><code>swmm_setTransport</code>, <code>swmm_getTransportStats</code>, the KW/SF calls and the usual SWMM API</td></tr></tbody>`;
   const s = $('#shaOk'); if (s) s.textContent = ok ? 'yes' : h ? 'no' : 'n/a';
 }
 

@@ -1,10 +1,10 @@
 # swmm5-transport: the SWMM4 Transport block solution inside SWMM5
 
-Version 0.1, 14 December 2026. Written for engineers and for AI readers who need the details behind the README: what the code does, where it lives, how it was checked, and what it cannot do.
+Version 0.1, 14 December 2026; base engine moved from swmm5-kw v1.3 to v1.3.1 on 24 December 2026. Written for engineers and for AI readers who need the details behind the README: what the code does, where it lives, how it was checked, and what it cannot do.
 
 ## What it is
 
-`FLOW_ROUTING TRANSPORT` is a fourth routing method for EPA SWMM 5.2.4, built on swmm5-kw v1.3. Each conduit is routed the way the SWMM 4.4H Transport block routes it (`ROUTE.FOR`, `TRANS.FOR`, `FIRST.FOR` in SWMMEnablement/WCH_2004_SWMM44H). Everything around the conduits stays SWMM5: input, storage units, dividers, pumps, weirs, orifices, outlets, control rules, quality, LID, RDII, groundwater, the report and the binary output. Forks and directed loops use the KW/SF extension, which is on by default under TRANSPORT.
+`FLOW_ROUTING TRANSPORT` is a fourth routing method for EPA SWMM 5.2.4, built on swmm5-kw v1.3.1. Each conduit is routed the way the SWMM 4.4H Transport block routes it (`ROUTE.FOR`, `TRANS.FOR`, `FIRST.FOR` in SWMMEnablement/WCH_2004_SWMM44H). Everything around the conduits stays SWMM5: input, storage units, dividers, pumps, weirs, orifices, outlets, control rules, quality, LID, RDII, groundwater, the report and the binary output. Forks and directed loops use the KW/SF extension, which is on by default under TRANSPORT.
 
 SWMM5's kinematic wave (`kinwave.c`) solves the same finite-difference continuity equation as Transport, with the same 0.6/0.6 weights. The two differ in three places, and `tranrout.c` puts Transport's version of each back.
 
@@ -108,7 +108,7 @@ Not modelled at all: backwater, reverse flow, pressurized surcharge. The refusal
 | `swmm5.c`, `include/swmm5.h` | `swmm_setTransport`, `swmm_getTransportStats` |
 | `tools/kwmain.c` | `KWTRANSPORT`, prints the transport line |
 
-`patch/kw-v1.3-to-transport-v0.1.patch` is the whole change against swmm5-kw v1.3 (12 files, 736 lines added, 2 removed). Applied to a clone of swmm5-kw main, it reproduces `src/` exactly. `TRDEBUG=<conduit ID>` prints that conduit's state every step to stderr.
+`patch/kw-v1.3.1-to-transport-v0.1.patch` is the whole change against swmm5-kw v1.3.1 (12 files, 736 lines added, 2 removed). Applied to a clone of swmm5-kw main, it reproduces `src/` exactly. `TRDEBUG=<conduit ID>` prints that conduit's state every step to stderr.
 
 ## Verification
 
@@ -148,7 +148,21 @@ The cases cover partly full flow, the band between full and maximum flow, surcha
 
 ### Null effect
 
-`tools/transport_null.py`: with Transport off, swmm5-transport and swmm5-kw v1.3 write the same `.out` bytes and the same `.rpt` (clock lines aside). The check ran on the 40 networks in `models/` and `tests/` (KINWAVE, STEADY and DYNWAVE, among them the 65-outlet fan-outs, the regulator networks, the v1.3 option networks and OWA user1 to user5), in four KW/SF settings: off; HEAD + loops; AREA + loops + reversal; HEAD + loops + STRICT_KW, KW_STORAGE and ENVELOPE. 160 runs, 0 differences. swmm5-kw v1.3 is itself stock 5.2.4 byte for byte with its options off, so swmm5-transport with nothing switched on is stock EPA SWMM 5.2.4.
+`tools/transport_null.py`: with Transport off, swmm5-transport and swmm5-kw v1.3.1 write the same `.out` bytes and the same `.rpt` (clock lines aside). The check ran on the 40 networks in `models/` and `tests/` (KINWAVE, STEADY and DYNWAVE, among them the 65-outlet fan-outs, the regulator networks, the v1.3 option networks and OWA user1 to user5), in four KW/SF settings: off; HEAD + loops; AREA + loops + reversal; HEAD + loops + STRICT_KW, KW_STORAGE and ENVELOPE. 160 runs, 0 differences. swmm5-kw v1.3.1 is itself stock 5.2.4 byte for byte with its options off, so swmm5-transport with nothing switched on is stock EPA SWMM 5.2.4.
+
+### The move to swmm5-kw v1.3.1
+
+**The base engine moved on 24 December 2026.** swmm5-kw v1.3.1 corrects one opt-in option, ENVELOPE: for an inflow between full flow and maximum flow it now takes the inlet area on the rising limb of Q(A), as TRANSPORT already did (finding F-T1). swmm5-transport took that change by itself, and TRANSPORT's own 736 lines are untouched. `patch/kw-v1.3-to-v1.3.1.patch` is the change; `src/` is v1.3.1 plus `patch/kw-v1.3.1-to-transport-v0.1.patch`.
+
+The old and new builds of this engine were run side by side on the 73 networks in `models/` and `tests/` (24 December 2026):
+
+| Setting | Runs | `.out` files that differ |
+|---|---|---|
+| ENVELOPE off: options off; HEAD + loops; AREA + loops + reversal; HEAD + loops + STRICT_KW and KW_STORAGE | 292 | 0 |
+| TRANSPORT asked for by the caller, ENVELOPE off and on | 146 | 0 |
+| HEAD + loops + ENVELOPE | 73 | 17 |
+
+The last row is the correction itself. The harness against SWMM 4.4H, rerun on the new build, gives the same values as before in every field of `results/transport_harness.json`, and the null effect against swmm5-kw v1.3.1 is again 160 runs, 0 differences. `wasm/swmm524tr.wasm` matches a native musl build in 292 of 292 runs (`tools/transport_wasm_check.js`). The old wasm was first rebuilt byte for byte from the old source with the same toolchain. The corpus what-if below ran on the v1.3 base without ENVELOPE and was not repeated.
 
 ### The corpus what-if
 
@@ -205,4 +219,4 @@ This is a kinematic method. It routes one way, downstream, with no water level. 
 
 ## AI use
 
-swmm5-transport was built with Claude, Anthropic's AI model, in December 2026, at the request and under the direction of Robert (Bob) Dickinson, who chose the problem and supplied the SWMM 4.4H source and the swmm5-kw engine it extends. Claude read ROUTE.FOR, TRANS.FOR and FIRST.FOR, wrote `tranrout.c` and its hooks in ten SWMM5 source files and the command-line driver, built SWMM 4.4H with gfortran, wrote the test harness, the eleven paired networks, the null-effect and corpus scripts, ran them, and wrote this document and the README. The checks are mechanical: hydrographs scored step by step against SWMM 4.4H's printed output, byte comparison of `.out` and `.rpt` against swmm5-kw v1.3, and the corpus runs. No person has yet reviewed the C changes line by line or run the SWMM4 comparisons independently. Bob is responsible for what is published.
+swmm5-transport was built with Claude, Anthropic's AI model, in December 2026, at the request and under the direction of Robert (Bob) Dickinson, who chose the problem and supplied the SWMM 4.4H source and the swmm5-kw engine it extends. Claude read ROUTE.FOR, TRANS.FOR and FIRST.FOR, wrote `tranrout.c` and its hooks in ten SWMM5 source files and the command-line driver, built SWMM 4.4H with gfortran, wrote the test harness, the eleven paired networks, the null-effect and corpus scripts, ran them, and wrote this document and the README. The checks are mechanical: hydrographs scored step by step against SWMM 4.4H's printed output, byte comparison of `.out` and `.rpt` against swmm5-kw v1.3.1, and the corpus runs. No person has yet reviewed the C changes line by line or run the SWMM4 comparisons independently. Bob is responsible for what is published.

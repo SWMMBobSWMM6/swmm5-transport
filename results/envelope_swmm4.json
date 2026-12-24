@@ -1,0 +1,310 @@
+[
+ {
+  "case": "c1_chain_partfull",
+  "engine": "TRANSPORT",
+  "nse": 1.0,
+  "peak_pct": -0.02,
+  "conduit": "103"
+ },
+ {
+  "case": "c1_chain_partfull",
+  "engine": "KW stock",
+  "nse": 1.0,
+  "peak_pct": 0.0,
+  "conduit": "103"
+ },
+ {
+  "case": "c1_chain_partfull",
+  "engine": "ENVELOPE v1.3",
+  "nse": 1.0,
+  "peak_pct": 0.0,
+  "conduit": "103"
+ },
+ {
+  "case": "c1_chain_partfull",
+  "engine": "ENVELOPE v1.3.1",
+  "nse": 1.0,
+  "peak_pct": 0.0,
+  "conduit": "103"
+ },
+ {
+  "case": "c2_chain_envelope",
+  "engine": "TRANSPORT",
+  "nse": 1.0,
+  "peak_pct": 0.0,
+  "conduit": "103"
+ },
+ {
+  "case": "c2_chain_envelope",
+  "engine": "KW stock",
+  "nse": 0.9995,
+  "peak_pct": 1.51,
+  "conduit": "103"
+ },
+ {
+  "case": "c2_chain_envelope",
+  "engine": "ENVELOPE v1.3",
+  "nse": 0.9995,
+  "peak_pct": 2.8,
+  "conduit": "103"
+ },
+ {
+  "case": "c2_chain_envelope",
+  "engine": "ENVELOPE v1.3.1",
+  "nse": 1.0,
+  "peak_pct": 0.82,
+  "conduit": "103"
+ },
+ {
+  "case": "c3_chain_surcharge",
+  "engine": "TRANSPORT",
+  "nse": 1.0,
+  "peak_pct": -0.01,
+  "conduit": "101"
+ },
+ {
+  "case": "c3_chain_surcharge",
+  "engine": "KW stock",
+  "nse": 0.9087,
+  "peak_pct": 2.82,
+  "conduit": "101"
+ },
+ {
+  "case": "c3_chain_surcharge",
+  "engine": "ENVELOPE v1.3",
+  "nse": 0.905,
+  "peak_pct": 4.57,
+  "conduit": "101"
+ },
+ {
+  "case": "c3_chain_surcharge",
+  "engine": "ENVELOPE v1.3.1",
+  "nse": 0.905,
+  "peak_pct": 4.57,
+  "conduit": "101"
+ },
+ {
+  "case": "c4_long_mild",
+  "engine": "TRANSPORT",
+  "nse": 1.0,
+  "peak_pct": -0.01,
+  "conduit": "103"
+ },
+ {
+  "case": "c4_long_mild",
+  "engine": "KW stock",
+  "nse": 0.9991,
+  "peak_pct": 1.65,
+  "conduit": "103"
+ },
+ {
+  "case": "c4_long_mild",
+  "engine": "ENVELOPE v1.3",
+  "nse": 0.9991,
+  "peak_pct": 1.65,
+  "conduit": "103"
+ },
+ {
+  "case": "c4_long_mild",
+  "engine": "ENVELOPE v1.3.1",
+  "nse": 0.9991,
+  "peak_pct": 1.65,
+  "conduit": "103"
+ },
+ {
+  "case": "c5_tree_confluence",
+  "engine": "TRANSPORT",
+  "nse": 1.0,
+  "peak_pct": 0.0,
+  "conduit": "104"
+ },
+ {
+  "case": "c5_tree_confluence",
+  "engine": "KW stock",
+  "nse": 0.9979,
+  "peak_pct": -0.51,
+  "conduit": "111"
+ },
+ {
+  "case": "c5_tree_confluence",
+  "engine": "ENVELOPE v1.3",
+  "nse": 0.9975,
+  "peak_pct": 0.32,
+  "conduit": "111"
+ },
+ {
+  "case": "c5_tree_confluence",
+  "engine": "ENVELOPE v1.3.1",
+  "nse": 0.9975,
+  "peak_pct": 0.05,
+  "conduit": "111"
+ },
+ {
+  "case": "c6_box_chain",
+  "engine": "TRANSPORT",
+  "nse": 1.0,
+  "peak_pct": -0.0,
+  "conduit": "103"
+ },
+ {
+  "case": "c6_box_chain",
+  "engine": "KW stock",
+  "nse": 0.9993,
+  "peak_pct": 10.94,
+  "conduit": "103"
+ },
+ {
+  "case": "c6_box_chain",
+  "engine": "ENVELOPE v1.3",
+  "nse": 0.9985,
+  "peak_pct": 12.59,
+  "conduit": "103"
+ },
+ {
+  "case": "c6_box_chain",
+  "engine": "ENVELOPE v1.3.1",
+  "nse": 1.0,
+  "peak_pct": 1.1,
+  "conduit": "103"
+ },
+ {
+  "case": "c7_steep_supercritical",
+  "engine": "TRANSPORT",
+  "nse": 1.0,
+  "peak_pct": -0.03,
+  "conduit": "103"
+ },
+ {
+  "case": "c7_steep_supercritical",
+  "engine": "KW stock",
+  "nse": 1.0,
+  "peak_pct": -0.03,
+  "conduit": "103"
+ },
+ {
+  "case": "c7_steep_supercritical",
+  "engine": "ENVELOPE v1.3",
+  "nse": 1.0,
+  "peak_pct": -0.03,
+  "conduit": "103"
+ },
+ {
+  "case": "c7_steep_supercritical",
+  "engine": "ENVELOPE v1.3.1",
+  "nse": 1.0,
+  "peak_pct": -0.03,
+  "conduit": "103"
+ },
+ {
+  "case": "c8_flat_long",
+  "engine": "TRANSPORT",
+  "nse": 1.0,
+  "peak_pct": 0.2,
+  "conduit": "102"
+ },
+ {
+  "case": "c8_flat_long",
+  "engine": "KW stock",
+  "nse": 0.9989,
+  "peak_pct": 3.99,
+  "conduit": "104"
+ },
+ {
+  "case": "c8_flat_long",
+  "engine": "ENVELOPE v1.3",
+  "nse": 0.9989,
+  "peak_pct": 3.99,
+  "conduit": "104"
+ },
+ {
+  "case": "c8_flat_long",
+  "engine": "ENVELOPE v1.3.1",
+  "nse": 0.9989,
+  "peak_pct": 3.99,
+  "conduit": "104"
+ },
+ {
+  "case": "c9_cutoff_divider",
+  "engine": "TRANSPORT",
+  "nse": 1.0,
+  "peak_pct": 0.01,
+  "conduit": "103"
+ },
+ {
+  "case": "c9_cutoff_divider",
+  "engine": "KW stock",
+  "nse": 0.9995,
+  "peak_pct": 0.18,
+  "conduit": "14"
+ },
+ {
+  "case": "c9_cutoff_divider",
+  "engine": "ENVELOPE v1.3",
+  "nse": 0.9997,
+  "peak_pct": 1.32,
+  "conduit": "14"
+ },
+ {
+  "case": "c9_cutoff_divider",
+  "engine": "ENVELOPE v1.3.1",
+  "nse": 1.0,
+  "peak_pct": 0.08,
+  "conduit": "103"
+ },
+ {
+  "case": "c10_twin_barrels",
+  "engine": "TRANSPORT",
+  "nse": 1.0,
+  "peak_pct": 0.0,
+  "conduit": "103"
+ },
+ {
+  "case": "c10_twin_barrels",
+  "engine": "KW stock",
+  "nse": 0.9994,
+  "peak_pct": 3.97,
+  "conduit": "103"
+ },
+ {
+  "case": "c10_twin_barrels",
+  "engine": "ENVELOPE v1.3",
+  "nse": 0.9994,
+  "peak_pct": 4.92,
+  "conduit": "103"
+ },
+ {
+  "case": "c10_twin_barrels",
+  "engine": "ENVELOPE v1.3.1",
+  "nse": 1.0,
+  "peak_pct": 0.95,
+  "conduit": "103"
+ },
+ {
+  "case": "c11_trapezoid_channel",
+  "engine": "TRANSPORT",
+  "nse": 1.0,
+  "peak_pct": 0.01,
+  "conduit": "103"
+ },
+ {
+  "case": "c11_trapezoid_channel",
+  "engine": "KW stock",
+  "nse": 0.9967,
+  "peak_pct": 0.47,
+  "conduit": "103"
+ },
+ {
+  "case": "c11_trapezoid_channel",
+  "engine": "ENVELOPE v1.3",
+  "nse": 0.9972,
+  "peak_pct": 0.32,
+  "conduit": "103"
+ },
+ {
+  "case": "c11_trapezoid_channel",
+  "engine": "ENVELOPE v1.3.1",
+  "nse": 0.9972,
+  "peak_pct": 0.32,
+  "conduit": "103"
+ }
+]

@@ -1,6 +1,6 @@
 {
- "date": "2026-12-10",
- "build": "/home/claude/swmm5-kw/build/kw131",
+ "date": "2026-12-15",
+ "build": "/home/claude/work/env/v131",
  "gates": [
   [
    "Null effect: networks with nothing to split or loop, modes 0/0, 1/1, 2/1, 3/1 against stock",
@@ -96,23 +96,23 @@
  "engines": [
   [
    "kwswmm",
-   564752,
-   "e85611dab5ecdd74d73dedf5814462f1567ec63d907b14f5239bdd77e432af8e"
+   564792,
+   "52579a39d005fe9a18959d6e297ac48f7f4030ea785cbdc2f8a8839e53b0995d"
   ],
   [
    "kwswmm-musl",
-   562016,
-   "e9ebedc4aa5f74c5a6a66fa02f4fa08cedca6c78fdfddd026e1eee6071b84618"
+   562064,
+   "7bda29158c1b6f74c85c7ea7235a30958635d6718eef1ad376be63b8976d1282"
   ],
   [
    "stockseq",
    531224,
-   "61a4ed30e8dc00b167a68fcaaba4b05f27d8f201831c281710432add4375b552"
+   "e300a67dd1f87e4491c0f5d0f53a5daffff704c28df3915221042e27a927eecb"
   ],
   [
    "stockseq-musl",
    520352,
-   "7da2fbdac3c54e52ed6f118b5dbeee20aa4b4860d5b9f14381fcf6eed54cdc9d"
+   "b49ff223b8ed337aeadd88670bff21c45c092d9ced436eb789917c274fed61ae"
   ],
   [
    "swmm524.wasm",
@@ -121,8 +121,8 @@
   ],
   [
    "swmm524kw.wasm",
-   878141,
-   "24252951470fd00d963e8ebf3723007c32c0d86c549861b0c15f213c1795ac9d"
+   878388,
+   "7b2ef97a5d2ffb4a17cfb9832532e94ac702f5d2e3109fe89d6e80b6eace8201"
   ]
  ]
 }

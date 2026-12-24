@@ -113,7 +113,7 @@ void flowrout_init(int routingModel)
                 if ( kwmod_isSplitNode(j) && Node[j].degree > 1 ) nMulti++;
             report_writeLine("");
             report_writeLine("*******************************************");
-            report_writeLine("KW/SF extension v1.3 (modified engine, kwmod.c)");
+            report_writeLine("KW/SF extension v1.3.1 (modified engine, kwmod.c)");
             report_writeLine("*******************************************");
             if ( KwFromPragma || KwPragmaBad[0] )
             {

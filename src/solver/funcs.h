@@ -230,6 +230,7 @@ extern long  KwStamp;
 int     kwmod_init(void);
 void    kwmod_close(void);
 int     kwmod_canSplit(int node);
+double  kwmod_risingAofS(TXsect* xsect, double s);   // v1.3.1, ENVELOPE inlet area
 void    kwmod_markSplitNode(int node);
 int     kwmod_isSplitNode(int node);
 int     kwmod_isRegNode(int node);

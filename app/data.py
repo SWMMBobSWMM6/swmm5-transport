@@ -46,6 +46,6 @@ corpus = json.load(open(os.path.join(R, 'results', 'transport_whatif_summary.jso
 null = json.load(open(os.path.join(R, 'results', 'transport_null.json')))
 out = dict(cases=cases, models=models, corpus={k: v for k, v in corpus.items() if not isinstance(v, list)},
            null=dict(runs=null['runs'], files=null['files'], differ=len(null['differ'])),
-           wasm_parity=dict(runs=113, same=113))
+           wasm_parity=dict(runs=292, same=292))
 json.dump(out, open(os.path.join(R, 'app', 'data', 'app-data.json'), 'w'), separators=(',', ':'))
 print('cases', len(cases), 'models', len(models), 'bytes', os.path.getsize(os.path.join(R, 'app', 'data', 'app-data.json')))
