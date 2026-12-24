@@ -138,9 +138,14 @@ int kinwave_execute(int j, double* qinflow, double* qoutflow, double tStep)
     a2 = Conduit[k].a2 / Afull;
 
     // --- ENVELOPE: inlet area on the rising limb of S(A), up to its peak
+    //     (v1.3.1: between full and maximum flow xsect_getAofS returns the
+    //     falling-limb area -- circ_getAofS returns aFull, invLookup searches
+    //     the table above its maximum, generic_getAofS brackets [aMax, aFull] --
+    //     so the rising-limb area is found by bisection on [0, aMax])
     if ( KwFeatures & KWF_ENVELOPE )
     {
         if ( qin >= Beta1 * pXsect->sMax ) ain = xsect_getAmax(pXsect) / Afull;
+        else if ( qin/Beta1 > pXsect->sFull ) ain = kwmod_risingAofS(pXsect, qin/Beta1) / Afull;
         else ain = xsect_getAofS(pXsect, qin/Beta1) / Afull;
         if ( ain > 1.0 ) ain = 1.0;
     }

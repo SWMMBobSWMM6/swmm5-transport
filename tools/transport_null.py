@@ -1,9 +1,9 @@
 """Null-effect gate for swmm5-transport: with Transport off, the engine must
 write the same .out bytes (and the same .rpt, clock lines aside) as the
-swmm5-kw v1.3 engine it was built on, for every network, routing method and
+swmm5-kw v1.3.1 engine it was built on, for every network, routing method and
 KW/SF setting tried.
 
-  python3 tools/transport_null.py <kw v1.3 kwswmm> <trswmm> <out.json> [dirs...]
+  python3 tools/transport_null.py <kw v1.3.1 kwswmm> <trswmm> <out.json> [dirs...]
 """
 import glob, hashlib, json, os, subprocess, sys, tempfile
 

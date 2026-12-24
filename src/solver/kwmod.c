@@ -143,6 +143,25 @@ static double inletQ(int L, double h, double cap)
     return lo * nb;
 }
 
+//=============================================================================
+//  v1.3.1: the area on the rising limb of S(A) that carries section factor s,
+//  for sFull < s < sMax, by bisection on [0, aMax] where S(A) rises.
+//  xsect_getAofS returns the falling-limb area there (see kinwave.c, ENVELOPE).
+double kwmod_risingAofS(TXsect* xsect, double s)
+{
+    double lo = 0.0, hi = xsect_getAmax(xsect), mid;
+    int i;
+    if ( s <= 0.0 ) return 0.0;
+    if ( s >= xsect->sMax ) return hi;
+    for ( i = 0; i < 60; i++ )
+    {
+        mid = 0.5 * (lo + hi);
+        if ( xsect_getSofA(xsect, mid) < s ) lo = mid; else hi = mid;
+        if ( hi - lo <= 1.0e-10 * xsect->aFull ) break;
+    }
+    return 0.5 * (lo + hi);
+}
+
 static double branchQ(int L, double y, double cap)
 {
     int k = Link[L].subIndex;

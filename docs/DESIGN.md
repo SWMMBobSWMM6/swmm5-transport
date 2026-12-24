@@ -363,7 +363,7 @@ an option; and the runtime-switch-or-keyword question (decision 1) is settled by
 | Bit | Name | What it does | Code |
 |---|---|---|---|
 | 1 | `INLET` | caps each conduit outlet in HEAD and the common level at what its entrance passes under inlet control: the depth above its inlet invert must reach critical depth plus (1 + entrance loss) velocity heads, `yc + (1+Ke)·q²/(2g·A(yc)²)`; solved for q by bisection, so the sum stays monotone in the level | `inletEnergy()`, `inletQ()`, `branchQ()` |
-| 2 | `ENVELOPE` | uses the monotone envelope of the section factor: above the depth where S(A) peaks a conduit keeps β·Smax (1.0757 × full flow for a circular pipe), in the split and, through the inflow limit and the inlet area, in `kinwave.c` | `branchCap()`, `branchQ()`, `kinwave_execute()` |
+| 2 | `ENVELOPE` | uses the monotone envelope of the section factor: above the depth where S(A) peaks a conduit keeps β·Smax (1.0757 × full flow for a circular pipe), in the split and, through the inflow limit and the inlet area (on the rising limb from v1.3.1, `kwmod_risingAofS()`), in `kinwave.c` | `branchCap()`, `branchQ()`, `kinwave_execute()`, `kwmod_risingAofS()` |
 | 4 | `AREA_GATE` | under AREA, finds the common level each step; if it says an outlet whose flow area last step was zero should now run, or the other way round, that step is allocated by HEAD | `allocate()` |
 | 8 | `DUMMY` | lets a DUMMY conduit leave a split junction: the level cannot rise above the lowest DUMMY invert; the other outlets take their flows at that level and the DUMMY outlets there share the rest | `kwmod_canSplit()`, `allocateLevel()` |
 | 16 | `FLAT` | screening treatment of adverse conduits, before reversal: one no longer than 10 ft (`swmm_setKwFlat`) passes its inflow straight through in the drawn direction, as a DUMMY link does; a longer one that ends at an outfall, or every longer one when reversal is off, gets a 0.001 grade in the drawn direction (β, full flow and maximum flow rescaled by the square root of the slope ratio). What is left is reversed if reversal is on, else ERROR 115 | `kwmod_flatAdverse()`, `kinwave.c`, `flowrout.c` |
@@ -475,7 +475,8 @@ All from `tools/v13_features.py` on `tests/v13/` and `models/` (native musl buil
 * **ENVELOPE** on `split.inp`: the 3.0 ft pipe's share at the peak is 73.78% under HEAD, 71.68% with
   ENVELOPE, 71.34% under dynamic wave, closing 86% of the gap. On the chain above capacity it also
   ends finding F1 (+0.19% at 37.5 cfs), because the pipe accepts up to its peak normal flow
-  (1.076 × 33.35 cfs); the outfall peaks at 36.02 cfs (stock: 36.08, with water made).
+  (1.076 × 33.35 cfs); the outfall peaks at 36.05 cfs (stock: 36.08, with water made; v1.3, before the
+  inlet-area fix below, 36.02).
 * **AREA_GATE** on `tests/v13/area_gate.inp` (a 3 ft overflow pipe set 1.5 ft above a 1.5 ft pipe):
   AREA's cold start is CAPACITY, so the overflow pipe starts at minute 4; with the gate it starts at
   minute 11, as under HEAD (dynamic wave: minute 14); three steps fell back to HEAD.
@@ -581,6 +582,38 @@ in `tools/v13_null.py` changes. AREA_GATE already avoided the case, by allocatin
 HEAD. The fix is in v1.3 (report line `KW/SF extension v1.3`, wasm `24252951…`), and on its
 own as v1.2.1, branch `v1.2.1`: v1.2 plus the patch, wasm `6cebfe84…`, every v1.2 gate and the new
 one passing, its report still stamped v1.2 until Bob numbers it.
+
+### The v1.3.1 fix: ENVELOPE's inlet area (15 December 2026)
+
+ENVELOPE's inlet area in `kinwave.c` called SWMM5's inverse of the section factor and expected the
+rising limb:
+
+```c
+        if ( qin >= Beta1 * pXsect->sMax ) ain = xsect_getAmax(pXsect) / Afull;
+        else ain = xsect_getAofS(pXsect, qin/Beta1) / Afull;
+```
+
+Between full flow and the peak, `xsect_getAofS` returns the falling-limb area by design:
+`circ_getAofS` returns the full area for `psi >= 1`, `invLookup` searches a section-factor table only
+above its maximum when the value is ambiguous, and `generic_getAofS` brackets between `aMax` and
+`aFull`. Thirteen closed shapes have a peak above full flow, and on every one ENVELOPE's inlet area in
+that band came out 2% to 11% larger than the rising-limb area (`tools/envelope_shapes.c`). The extra
+area is stored water no inflow brought: on the chain with 33.5 cfs held, v1.3's outfall peaked at
+35.69 cfs. Found through the Lean model of swmm5-transport (SWMMBobSWMM6/swmm5-transport-lean,
+`AofS.short_above_full` and `phantom_area`), which proves the coded inverse returns an area carrying
+full flow, short of the inflow, and past the rising limb.
+
+v1.3.1 adds `kwmod_risingAofS()`, a bisection on `[0, aMax]`, where `S(A)` rises, to 1e-10 of the
+full area or 60 halvings, and uses it for `sFull < qin/Beta1 < sMax`:
+
+```c
+        if ( qin >= Beta1 * pXsect->sMax ) ain = xsect_getAmax(pXsect) / Afull;
+        else if ( qin/Beta1 > pXsect->sFull ) ain = kwmod_risingAofS(pXsect, qin/Beta1) / Afull;
+        else ain = xsect_getAofS(pXsect, qin/Beta1) / Afull;
+```
+
+`branchQ()` and `branchCap()` go from depth to area (`xsect_getAofY`), which has one answer, and are
+unchanged; so is the split on `split.inp` (71.68%). Measurements: README, "What changed in v1.3.1".
 
 ### What the suggestion list had wrong
 

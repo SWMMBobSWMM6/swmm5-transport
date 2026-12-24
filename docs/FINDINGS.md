@@ -136,6 +136,15 @@ from 10 to 1,000 and tightening the tolerance from 0.005 ft to 1e-7 ft changed u
 +19.45% to +18.96%, so it is not a matter of too few iterations. The fix belongs in
 `flowrout.c`'s storage update, which the extension does not touch.
 
+**Traced, 15 December 2026.** The Lean model of swmm5-transport (SWMMBobSWMM6/swmm5-transport-lean,
+`Storage.run_residual`, stage 3) proves the mechanism above, and an instrumented engine closes it to the
+cubic foot: over a run, a storage unit loses half the summed difference between the outflow its volume
+update used (`getStorageOutflow` at the last iteration's depth, `flowrout.c`
+`v2 = vFixed - 0.5 * getStorageOutflow(i, j, links, dt) * dt;`) and the outflow its links then took and
+booked, plus half the change in booked net inflow from the first step to the last. On
+`Training/Exercise8_SurchargedWeirs` (two units of 2 ft² plan area) that is 246,340.709 and
+300,237.613 ft³, the run's whole routing continuity error.
+
 ## What causes F1 and F3 (4 December 2026)
 
 Found while building engine v1.3's STRICT_KW option, on an outside suggestion that F1 came from the

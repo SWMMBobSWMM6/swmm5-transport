@@ -1,7 +1,7 @@
 {
   "title": "swmm5-transport: the SWMM4 Transport block inside SWMM5",
   "subtitle": "NSE 1.0000 against SWMM 4.4H's printed hydrographs on all 11 test networks, peaks within 0.28%.",
-  "byline": "Robert Dickinson, SWMM Enablement. Engine built 14 December 2026. App built 15 December 2026.",
+  "byline": "Robert Dickinson, SWMM Enablement. Engine built 14 December 2026, rebuilt on swmm5-kw v1.3.1 24 December 2026. App rebuilt 24 December 2026.",
   "unique": [
     "EPA SWMM 5.2.4 has three routing methods and none of them is Transport. ICM and PCSWMM do not offer the SWMM4 Transport solution either, as far as we know. Bob's SWMM 4.4H Workbench runs Transport itself, but with SWMM4's own objects and decks.",
     "This app runs Transport's conduit routing with SWMM5's objects around it. Storage, pumps, controls and LID all stay in the model. It also shows, case by case, SWMM 4.4H's printed hydrographs beside three SWMM5 engines. We know of no other published side-by-side of that kind."
@@ -14,7 +14,7 @@
       "Those three things are what swmm5-transport puts back. A conduit's full flow is recomputed every step from the slope of the total head along it. A pipe carries up to its maximum normal flow, 1.076 times full flow for a circle. Above that it carries exactly its full flow. The rest waits at the upstream junction and is offered again next step. When the continuity equation has no root, Transport's own fallback rules apply.",
       "The code is one new C file, tranrout.c, plus hooks in ten SWMM5 files. Everything around the conduits stays SWMM5. Forks and loops go through Bob's KW/SF extension, which is on by default under Transport.",
       "The reference is SWMM 4.4H itself, Wayne Huber's 2004 patch set, built with gfortran. Eleven networks were written twice from one description: as SWMM4 decks and as SWMM5 files. Every printed hydrograph matches with NSE 1.0000. Stock KINWAVE on the same files misses peaks by up to 10.95% and loses 12.95% of the volume where a pipe surcharges.",
-      "With Transport off, the engine is swmm5-kw byte for byte. That held in 160 of 160 runs. The WebAssembly build in this page writes the same .out bytes as a native build in 113 of 113 runs. Bob's corpus has 3,218 dynamic-wave models. Forced onto Transport, they finish in the same 1,782 cases as the KW/SF extension.",
+      "With Transport off, the engine is swmm5-kw byte for byte. That held in 160 of 160 runs. The WebAssembly build in this page writes the same .out bytes as a native build in 292 of 292 runs. Bob's corpus has 3,218 dynamic-wave models. Forced onto Transport, they finish in the same 1,782 cases as the KW/SF extension.",
       "It is still a kinematic method. It has no water level, so it cannot model backwater or pressure flow. Use it to reproduce Transport-era work or to screen a network quickly. Never use it where tailwater decides the answer."
     ],
     "one_page_image": { "figure": "fig-result", "after": 3, "caption": "The surcharge case: TRANSPORT (teal) lies on SWMM 4.4H's printed hydrograph with NSE 1.0000. Stock KINWAVE loses 12.95% of the volume." },
@@ -45,7 +45,7 @@
       "body": [
         "swmm5-transport is a fourth routing method for EPA SWMM 5.2.4. You turn it on with FLOW_ROUTING TRANSPORT in the [OPTIONS] section. Stock EPA SWMM stops on that line with ERROR 205, and it should. The results are not kinematic wave.",
         "Inside a conduit the routing is Transport's. Around the conduits everything is SWMM5. Storage units, dividers and pumps stay SWMM5. So do weirs, orifices and outlets. Control rules and water quality are SWMM5's. So are LID, RDII, groundwater and the binary output.",
-        "It is built on swmm5-kw v1.3, Bob's KW/SF extension. That extension lets kinematic wave split a junction among several outlets and iterate a directed loop. Under TRANSPORT both are on unless you say otherwise. Adverse conduits stay refused, as they are under kinematic wave."
+        "It is built on swmm5-kw v1.3.1, Bob's KW/SF extension. That extension lets kinematic wave split a junction among several outlets and iterate a directed loop. Under TRANSPORT both are on unless you say otherwise. Adverse conduits stay refused, as they are under kinematic wave."
       ] },
     { "h": "How a Transport conduit step works",
       "s": "Each step recomputes the full flow from the head slope and caps the inflow at the maximum normal flow. Then one continuity equation gives the outlet.",
@@ -71,7 +71,7 @@
       "s": "One new file, tranrout.c, does the conduit step. Hooks in ten SWMM5 files turn it on and report it.",
       "figures": ["fig-datapath"],
       "body": [
-        "The whole change against swmm5-kw v1.3 is 12 files, 736 lines added and 2 removed. tranrout.c holds the conduit step, its settings and its report block. kinwave.c hands a conduit to it under TRANSPORT.",
+        "The whole change against swmm5-kw v1.3.1 is 12 files, 736 lines added and 2 removed. tranrout.c holds the conduit step, its settings and its report block. kinwave.c hands a conduit to it under TRANSPORT.",
         "flowrout.c and stats.c let every junction store a surcharge. routing.c resolves the method before the network is sorted. project.c reads the keyword and report.c names it. swmm5.c exports two calls, one to switch Transport on and one to read its statistics.",
         "A conduit with no slope or no full flow goes back to kinwave.c. So does one with a number that is not a number. That is how a deck with a NaN roughness ends in ERROR 103 rather than a crash.",
         "The report gets two new tables. The conduit table gives each pipe's routing passes, its largest ratio of iterated to slope-based full flow, and its steps surcharged. The storage table gives each junction's hours surcharged and its peak stored volume."
@@ -84,7 +84,7 @@
         "The eleven cases cover a pipe partly full, a pipe between full and maximum flow, and a pipe surcharging. Others test a confluence and a cutoff divider. Three cover twin barrels, a box and a trapezoid. Two test steep pipes and flat ones. On every printed element of every case TRANSPORT matches SWMM4 with NSE 1.0000. Peaks agree within 0.28% and volumes within 0.24%.",
         "The surcharge bookkeeping agrees too. On the surcharge chain SWMM4 reports 1.74E+04 ft³ stored at its peak, 113 minutes surcharged. swmm5-transport reports 17,392.8 ft³ (about 492 m³) over 114 one-minute steps.",
         "Stock KINWAVE on the same files misses peaks by up to 10.95% and loses 12.95% of the volume on the surcharge chain. DYNWAVE differs by up to 54.38%, because it is a different method, not a wrong one.",
-        "With Transport off the engine writes the same .out and .rpt bytes as swmm5-kw v1.3. That held in 160 runs on 40 networks in four settings. The WebAssembly build in this page writes the same .out bytes as a native musl build in 113 of 113 runs.",
+        "With Transport off the engine writes the same .out and .rpt bytes as swmm5-kw v1.3.1. That held in 160 runs on 40 networks in four settings. The WebAssembly build in this page writes the same .out bytes as a native musl build in 292 of 292 runs.",
         "Last, every DYNWAVE model in Bob's 1729 corpus was forced to TRANSPORT. TRANSPORT and the KW/SF extension each finish the same 1,782 of 3,218 models. In the 1,009 where all three engines finished with flow to an outfall, TRANSPORT kept routing continuity within 1% in 770."
       ] },
     { "h": "What this does not show",
@@ -111,9 +111,9 @@
     { "h": "AI use",
       "s": "Claude built the engine change, the tests, this page and this essay. The checks behind every number are mechanical.",
       "body": [
-        "swmm5-transport was built with Claude, Anthropic's AI model, on 14 and 15 December 2026. Robert (Bob) Dickinson asked for it and directed the work. He chose the problem and supplied the SWMM 4.4H source and the swmm5-kw engine it extends. Responsibility for the work is his.",
+        "swmm5-transport was built with Claude, Anthropic's AI model, on 14 and 15 December 2026, and moved to swmm5-kw v1.3.1 on 24 December 2026. Robert (Bob) Dickinson asked for it and directed the work. He chose the problem and supplied the SWMM 4.4H source and the swmm5-kw engine it extends. Responsibility for the work is his.",
         "Claude read the Transport Fortran and wrote tranrout.c and its hooks. It built SWMM 4.4H with gfortran, wrote the harness and the eleven paired networks, and wrote the null-effect and corpus scripts. It ran all of them, built the WebAssembly engine and wrote this page, its figures and this essay.",
-        "The checks are mechanical. Hydrographs are scored step by step against SWMM 4.4H's printed output. The .out and .rpt files are compared byte for byte against swmm5-kw v1.3. The corpus runs are counted by script. No person has yet reviewed the C changes line by line or rerun the SWMM4 comparisons independently."
+        "The checks are mechanical. Hydrographs are scored step by step against SWMM 4.4H's printed output. The .out and .rpt files are compared byte for byte against swmm5-kw v1.3.1. The corpus runs are counted by script. No person has yet reviewed the C changes line by line or rerun the SWMM4 comparisons independently."
       ] }
   ],
   "related": [

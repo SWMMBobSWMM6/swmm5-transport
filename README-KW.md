@@ -8,7 +8,7 @@ Stock SWMM routes KINWAVE and STEADY in one upstream-to-downstream pass, so it n
 |---|---|
 | Base | EPA SWMM 5.2.4, [USEPA/Stormwater-Management-Model](https://github.com/USEPA/Stormwater-Management-Model/tree/v5.2.4) tag `v5.2.4` (commit 7952ca8), imported unchanged as this repository's first commit, `4cbd1eb` |
 | Change | the second commit, `5c6c060`: one new file (`src/solver/kwmod.c`) and edits to six, 622 lines added (587 not blank), 4 removed. `git diff 4cbd1eb 5c6c060` is the whole extension; [`patch/swmm524-kw.patch`](patch/swmm524-kw.patch) is the same change as a file |
-| Version | **v1.3** (4 December 2026): eleven opt-in options and the `;;KW_OPTIONS` line; see [What changed in v1.3](#what-changed-in-v13). With no v1.3 option set it writes v1.2's bytes on 828 of 830 run pairs on 29 networks; the other two are the same run, OWA user2 under STEADY with AREA, loops and reversal, where the v1.2.1 AREA fix applies (v1.2 left up to 796 cfs at a junction). v1.2 (the same day): weirs, orifices and outlets may leave a junction, and adverse conduits can be reversed on request ([What changed in v1.2](#what-changed-in-v12)). v1.1 (31 October 2026) fixed two allocation defects in v1 ([Defects fixed in v1.1](#defects-fixed-in-v11)). [`patch/kw-v1-to-v1.1.patch`](patch/kw-v1-to-v1.1.patch), [`patch/kw-v1.1-to-v1.2.patch`](patch/kw-v1.1-to-v1.2.patch) and [`patch/kw-v1.2-to-v1.3.patch`](patch/kw-v1.2-to-v1.3.patch) are those changes alone ([`patch/kw-v1.2-to-v1.2.1.patch`](patch/kw-v1.2-to-v1.2.1.patch) is the AREA fix by itself); `patch/swmm524-kw.patch` is v1.3 against pristine 5.2.4 (11 files, 1,727 lines added, 12 removed). |
+| Version | **v1.3.1** (15 December 2026): ENVELOPE's inlet area now lies on the rising limb, as its comment always said ([What changed in v1.3.1](#what-changed-in-v131)); with ENVELOPE off it writes v1.3's bytes. **v1.3** (4 December 2026): eleven opt-in options and the `;;KW_OPTIONS` line; see [What changed in v1.3](#what-changed-in-v13). With no v1.3 option set it writes v1.2's bytes on 828 of 830 run pairs on 29 networks; the other two are the same run, OWA user2 under STEADY with AREA, loops and reversal, where the v1.2.1 AREA fix applies (v1.2 left up to 796 cfs at a junction). v1.2 (the same day): weirs, orifices and outlets may leave a junction, and adverse conduits can be reversed on request ([What changed in v1.2](#what-changed-in-v12)). v1.1 (31 October 2026) fixed two allocation defects in v1 ([Defects fixed in v1.1](#defects-fixed-in-v11)). [`patch/kw-v1-to-v1.1.patch`](patch/kw-v1-to-v1.1.patch), [`patch/kw-v1.1-to-v1.2.patch`](patch/kw-v1.1-to-v1.2.patch) and [`patch/kw-v1.2-to-v1.3.patch`](patch/kw-v1.2-to-v1.3.patch) are those changes alone ([`patch/kw-v1.2-to-v1.2.1.patch`](patch/kw-v1.2-to-v1.2.1.patch) is the AREA fix by itself); [`patch/kw-v1.3-to-v1.3.1.patch`](patch/kw-v1.3-to-v1.3.1.patch) is the ENVELOPE fix alone; `patch/swmm524-kw.patch` is v1.3.1 against pristine 5.2.4 (11 files, 1,758 lines added, 12 removed). |
 | API | `swmm_setKwOptions(split, loop)`, from v1.2 `swmm_setKwReverse(reverse)`, from v1.3 `swmm_setKwFeatures(bits)` and `swmm_setKwFlat(length, slope)`, before `swmm_open` (or before `swmm_start`, as in v1.2); `swmm_getKwStats(double v[10])` and, from v1.3, `swmm_getKwStatsEx(double* v, int n)` after `swmm_end`. The command-line driver reads `KWSPLIT`, `KWLOOP`, `KWREVERSE`, `KWFEATURES` and `KWFLAT`. A file may say the same in a `;;KW_OPTIONS` comment line in `[OPTIONS]`; what the caller sets wins |
 | Gates | see [Results](#results) |
 | WebAssembly | [`wasm/swmm524kw.wasm`](wasm/) (the extension) and `wasm/swmm524.wasm` (stock), wasm32-wasi reactors, rebuilt byte for byte by `tools/build.sh`; [`wasm/kwengine.js`](wasm/kwengine.js) runs either in a browser or Node |
@@ -45,7 +45,7 @@ Kinematic wave cannot run a pipe backwards, cannot surcharge it, and has no back
 <!-- RESULTS -->
 Written by `tools/update_readme.py` from `results/`; the app's Verify tab and the Doc essay read the same files.
 
-**Shipped test networks** (`python3 tools/gates.py build/kw`, 2026-12-10):
+**Shipped test networks** (`python3 tools/gates.py build/kw`, 2026-12-15):
 
 | Gate | Result | |
 |---|---|---|
@@ -200,6 +200,56 @@ with `kwmod_canSplit` turning down any junction that had a weir among its outlet
 
 v1.2 lets a junction split among conduits, weirs, orifices and outlets using SWMM5's own regulator equations, keeps adverse slopes refused, and adds an opt-in switch that reverses adverse conduits as dynamic wave does, flow reported negative in the drawn direction. With split and loops on, user2 and user5 now stop only on ERROR 115; with reversal on, both run to the end (table under [Results](#results)). Every network v1.1 routed gives the same bytes in v1.2. Design: [docs/DESIGN.md](docs/DESIGN.md); decisions still Bob's: [docs/DECISIONS.md](docs/DECISIONS.md).
 
+## What changed in v1.3.1
+
+On 15 December 2026 the Lean work on swmm5-transport (SWMMBobSWMM6/swmm5-transport-lean, finding F-T1) showed that SWMM5's area-from-section-factor is not an inverse above full flow, and that ENVELOPE relies on it being one. Bob asked for ENVELOPE to be fixed first. This is the code as it was, in `kinwave.c`:
+
+```c
+    // --- ENVELOPE: inlet area on the rising limb of S(A), up to its peak
+    if ( KwFeatures & KWF_ENVELOPE )
+    {
+        if ( qin >= Beta1 * pXsect->sMax ) ain = xsect_getAmax(pXsect) / Afull;
+        else ain = xsect_getAofS(pXsect, qin/Beta1) / Afull;
+        if ( ain > 1.0 ) ain = 1.0;
+    }
+```
+
+The comment asks for the rising limb. For a section factor between full and maximum, `xsect_getAofS` returns the other one. EPA's code says so in three places: `circ_getAofS` has `if (psi >= 1.0) return xsect->aFull;`; `invLookup`, used by the tabulated shapes, "searches only the interval above the maximum"; and `generic_getAofS` will "bracket A between aFull and aMax". So with ENVELOPE on, an inflow between full flow and the peak got the full area, or one past the peak, never the rising-limb area. `tools/envelope_shapes.c` measures it at the midpoint of that band (A/Afull):
+
+| Shape | sMax/sFull | v1.3 inlet area | Rising-limb area (v1.3.1) |
+|---|---|---|---|
+| CIRCULAR | 1.080 | 1.0000 | 0.9154 |
+| FORCE_MAIN | 1.070 | 1.0000 | 0.9102 |
+| EGG | 1.065 | 0.9600 | 0.9186 |
+| HORSESHOE | 1.077 | 0.9600 | 0.9186 |
+| BASKETHANDLE | 1.061 | 0.9600 | 0.8980 |
+| RECT_CLOSED | 1.167 | 0.9850 | 0.9132 |
+| RECT_ROUND | 1.206 | 0.9900 | 0.9105 |
+
+The other closed shapes with a peak above full (GOTHIC, CATENARY, SEMIELLIPTICAL, SEMICIRCULAR, MODBASKETHANDLE, FILLED_CIRCULAR) behave the same way; HORIZ_ELLIPSE, VERT_ELLIPSE and ARCH have no peak above full and are not affected. The extra area is water the step stores that no inflow brought, and it comes back out as flow. On the chain with 33.5 cfs held (full flow 33.35 cfs), v1.3's ENVELOPE sent **35.69 cfs** out of the outfall, 6.5% more than ever went in.
+
+The fix, in `kinwave.c`, with a new `kwmod_risingAofS()` in `kwmod.c` that bisects on `[0, aMax]`, where the section factor rises (the method tranrout.c uses, and `AofS.iter_keeps` in swmm5-transport-lean proves every halving keeps its bracket):
+
+```c
+        if ( qin >= Beta1 * pXsect->sMax ) ain = xsect_getAmax(pXsect) / Afull;
+        else if ( qin/Beta1 > pXsect->sFull ) ain = kwmod_risingAofS(pXsect, qin/Beta1) / Afull;
+        else ain = xsect_getAofS(pXsect, qin/Beta1) / Afull;
+```
+
+Below full flow nothing changes, and with ENVELOPE off nothing changes at all. The report block now says `KW/SF extension v1.3.1`.
+
+| Check | Result |
+|---|---|
+| `kwmod_risingAofS` against an independent 200-halving bisection, 13 shapes, three points each | largest difference 2.8e-11 of the full area |
+| ENVELOPE off: v1.3 against v1.3.1, every network in `models/` and `tests/`, modes 0/0, 1/1, 2/1, 3/1, with no option and four sets of the other ten | 800 runs on 40 networks, 0 `.out` differences |
+| ENVELOPE on: which networks change | 14 of 80 runs (40 networks, modes 1/1 and 0/0) change: chain34, chain40, split.inp, loop.inp, adverse_fixed, area_gate, area_reopened, inlet_steep, loop_tree, split_pragma and split_pragma_bad, all with inflows between full and peak flow; routing continuity moves by at most 0.078 points (inlet_steep 0.277% → 0.199%) |
+| The chain, outfall peak with ENVELOPE (`tools/v13_features.py`) | 33.5 cfs held: 35.69 → 33.56 cfs; 34.0: 35.50 → 34.07; 34.5: 35.13 → 34.55; 37.5: 36.02 → 36.05 (stock 36.08, with water made) |
+| `split.inp`, 3 ft pipe's share at the peak with ENVELOPE | 71.68%, unchanged (the junction's split never used the inverse) |
+| SWMM 4.4H's printed hydrographs, swmm5-transport's eleven cases, KINWAVE with ENVELOPE (`tools/envelope_swmm4.py`, worst conduit) | c2 (inflow between full and peak) peak +2.80% → +0.82%, NSE 0.9995 → 1.0000; c6 box +12.59% → +1.10%; c10 twin barrels +4.92% → +0.95%; c9 +1.32% → +0.08%; the seven cases whose inflow never enters the band unchanged |
+| Every gate (`tools/gates.py`) | 18 of 18 pass, among them wasm against native musl 115 of 115 and the patch reproducing `src/`; a second clean build reproduces the new `wasm/swmm524kw.wasm` byte for byte (sha256 `7b2ef97a…`) |
+
+[`patch/kw-v1.3-to-v1.3.1.patch`](patch/kw-v1.3-to-v1.3.1.patch) is the change alone; `patch/swmm524-kw.patch` is now v1.3.1 against pristine 5.2.4.
+
 ## What changed in v1.3
 
 On 4 December 2026 Bob passed on an outside list of five upgrades (written against v1.1) and asked for them to be made. He chose that every new behaviour be opt-in, that a screening mode for adverse conduits be added, and that a comment line settle how a file asks for the extension. v1.3 is the result: eleven options, each one bit of `swmm_setKwFeatures` (or a name in `KWFEATURES`), and the `;;KW_OPTIONS` line. With none of them set, v1.3 writes v1.2's bytes. Full design and the measurements: [docs/DESIGN.md](docs/DESIGN.md#v13-eleven-options-each-opt-in-and-the-kw_options-line-4-december-2026).
@@ -208,7 +258,7 @@ On 4 December 2026 Bob passed on an outside list of five upgrades (written again
 |---|---|---|
 | `STRICT_KW` | closes kinematic wave's own mass balance in every conduit step: inflow capped before the solve, the two no-root cases closed, the root found to 1e-10 | chain at 37.5 cfs −10.181% → 0.000%; flat channel −11.013% → 0.000% (findings F1 and F3); fronts reach the end of a long pipe later (below) |
 | `KW_STORAGE` | reports conduit storage with the solver's own weights, 0.6 outlet and 0.4 inlet | with STRICT_KW, a 20,000 ft pipe stopped while filling: −0.002% (stock −25.5%) |
-| `ENVELOPE` | a circular conduit may carry its peak normal flow, 1.076 × full, in the split and in the pipe | `split.inp`: 3 ft pipe's share at the peak 73.78% → 71.68% (dynamic wave 71.34%) |
+| `ENVELOPE` | a closed conduit may carry its peak normal flow (1.076 × full for a circle) in the split and in the pipe; from v1.3.1 its inlet area lies on the rising limb | `split.inp`: 3 ft pipe's share at the peak 73.78% → 71.68% (dynamic wave 71.34%); chain at 33.5 cfs, outfall peak 35.69 cfs in v1.3, 33.56 in v1.3.1 |
 | `INLET` | an outlet takes no more than its entrance passes under inlet control | short steep pipe's share 58.7% → 28.4% (dynamic wave with SWMM5's culvert inlet control: 24.1%) |
 | `AREA_GATE` | AREA falls back to HEAD on a step when an outlet starts or stops | overflow pipe set 1.5 ft up starts at minute 11, not 4 (HEAD 11, dynamic wave 14) |
 | `DUMMY` | a DUMMY link may leave a split junction | test network runs (stock KW: ERROR 133, DW: ERROR 134); one corpus model needs it (`EXAM2_WITH_DUMMY_LINK_SW5.inp`, then −3.90%) |
@@ -278,7 +328,7 @@ Still open: a version stamp such as `5.2.4-kw`; HEAD or AREA as the default rule
 
 ## AI use
 
-This repository was produced with Claude, Anthropic's AI model, at the request of Robert (Bob) Dickinson, who asked for kinematic wave and steady flow that run loops and node bifurcations, asked for the AREA rule first, chose to keep the work in its own repository, and supplies the model corpus. Claude designed and wrote the C changes on 29 September 2026; on 29 October 2026 (Claude Opus 5.5) it rebuilt everything from EPA's tag in a fresh workspace, wrote the gate tools and ran the corpus gate, wrote the app, the figures, the essay and these documents, and found and corrected the errors in its own September write-up listed above. On 31 October 2026 an outside review of the app found the 64-outlet defect and five ways the app could misreport a run; Claude reproduced each, fixed the engine (v1.1, on Bob's decision, together with the HEAD defect it had found itself that day) and the app, and added the gates that would have caught them. On 4 December 2026 (Claude Opus 5.5), after OWA's user2 and user5 were refused under KINWAVE, Claude extended the split to weirs, orifices and outlets and added the opt-in reversal of adverse conduits that Bob chose (v1.2), wrote the regulator and OWA user1 to user5 checks, reran the what-if pass on every corpus model stock refuses, and traced user2's continuity loss to stock 5.2.4 (finding 4). Later that day, at Bob's request to make an outside list of upgrades, Claude wrote engine v1.3: the eleven options and the `;;KW_OPTIONS` line Bob chose, the tests in `tests/v13/` and the v1.3 tools, the what-if passes with FLAT, and found what causes findings F1 and F3 while making STRICT_KW; it also checked the list against the source and records where it was wrong. The checks are mechanical: byte comparison against stock 5.2.4 built from the official tag, on the test networks and the corpus, and of the wasm against native builds. No person has yet reviewed the C changes line by line or rerun the gates on another machine.
+This repository was produced with Claude, Anthropic's AI model, at the request of Robert (Bob) Dickinson, who asked for kinematic wave and steady flow that run loops and node bifurcations, asked for the AREA rule first, chose to keep the work in its own repository, and supplies the model corpus. Claude designed and wrote the C changes on 29 September 2026; on 29 October 2026 (Claude Opus 5.5) it rebuilt everything from EPA's tag in a fresh workspace, wrote the gate tools and ran the corpus gate, wrote the app, the figures, the essay and these documents, and found and corrected the errors in its own September write-up listed above. On 31 October 2026 an outside review of the app found the 64-outlet defect and five ways the app could misreport a run; Claude reproduced each, fixed the engine (v1.1, on Bob's decision, together with the HEAD defect it had found itself that day) and the app, and added the gates that would have caught them. On 4 December 2026 (Claude Opus 5.5), after OWA's user2 and user5 were refused under KINWAVE, Claude extended the split to weirs, orifices and outlets and added the opt-in reversal of adverse conduits that Bob chose (v1.2), wrote the regulator and OWA user1 to user5 checks, reran the what-if pass on every corpus model stock refuses, and traced user2's continuity loss to stock 5.2.4 (finding 4). Later that day, at Bob's request to make an outside list of upgrades, Claude wrote engine v1.3: the eleven options and the `;;KW_OPTIONS` line Bob chose, the tests in `tests/v13/` and the v1.3 tools, the what-if passes with FLAT, and found what causes findings F1 and F3 while making STRICT_KW; it also checked the list against the source and records where it was wrong. On 15 December 2026 (Claude Opus 5.5), after the Lean model of swmm5-transport showed that SWMM5's area inverse returns the falling limb above full flow, Bob asked for ENVELOPE to be fixed first; Claude measured the fault on every closed shape, wrote `kwmod_risingAofS()` and the two v1.3.1 checks, compared v1.3 and v1.3.1 on every test network, reran the gates and rebuilt the wasm and the app (v1.3.1). The checks are mechanical: byte comparison against stock 5.2.4 built from the official tag, on the test networks and the corpus, and of the wasm against native builds. No person has yet reviewed the C changes line by line or rerun the gates on another machine.
 
 ## License and credit
 

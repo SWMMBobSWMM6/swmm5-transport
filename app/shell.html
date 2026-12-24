@@ -52,7 +52,7 @@ article.essay .qs li{margin-bottom:8px}
         <h1>swmm5-transport</h1>
         <div class="sub">EPA SWMM 5.2.4 &middot; the SWMM 4.4H Transport block's conduit routing, with SWMM5 around it</div>
       </div>
-      <span class="pill">v0.1 &middot; 5.2.4 + kw 1.3 + transport</span>
+      <span class="pill">v0.1 &middot; 5.2.4 + kw 1.3.1 + transport</span>
     </div>
     <div class="cluster">
       <div class="seg" id="theme-toggle" role="group" aria-label="Colour theme">
@@ -152,8 +152,8 @@ article.essay .qs li{margin-bottom:8px}
       <div class="tablewrap"><table class="t" id="verifyTable"></table></div>
     </div>
     <div class="grid2">
-      <div class="card"><p class="kicker">Null effect</p><h2>Transport off: the engine is unchanged</h2><div class="tiles" id="nullTiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><p class="muted small" style="margin-top:8px">With Transport off, swmm5-transport writes the same .out and .rpt bytes as swmm5-kw v1.3 on the 40 networks in its repository, in four KW/SF settings. swmm5-kw with its options off is stock EPA SWMM 5.2.4.</p></div>
-      <div class="card"><p class="kicker">This page's engine</p><h2>WebAssembly against native</h2><div class="tiles" id="wasmTiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><p class="muted small" style="margin-top:8px">The engine in this page writes the same .out bytes as a native musl build of the same source in 113 of 113 runs: the eleven cases in three methods plus the repository's networks.</p></div>
+      <div class="card"><p class="kicker">Null effect</p><h2>Transport off: the engine is unchanged</h2><div class="tiles" id="nullTiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><p class="muted small" style="margin-top:8px">With Transport off, swmm5-transport writes the same .out and .rpt bytes as swmm5-kw v1.3.1 on the 40 networks in its repository, in four KW/SF settings. swmm5-kw with its options off is stock EPA SWMM 5.2.4.</p></div>
+      <div class="card"><p class="kicker">This page's engine</p><h2>WebAssembly against native</h2><div class="tiles" id="wasmTiles" style="grid-template-columns:repeat(2,minmax(0,1fr))"></div><p class="muted small" style="margin-top:8px">The engine in this page writes the same .out bytes as a native musl build of the same source in 292 of 292 runs: the eleven cases in three methods and the repository's 40 networks, each in four settings.</p></div>
     </div>
   </div>
 </section>
@@ -179,8 +179,8 @@ article.essay .qs li{margin-bottom:8px}
     <div class="card">
       <p class="kicker">About</p>
       <h2>swmm5-transport v0.1</h2>
-      <p>EPA SWMM 5.2.4 with a fourth routing method, <code>FLOW_ROUTING TRANSPORT</code>: the SWMM 4.4H Transport block's conduit routing, with all of SWMM5's objects around it. It is built on swmm5-kw v1.3, the KW/SF extension, which lets kinematic wave split junctions and iterate loops.</p>
-      <p>The engine change is one new C file, <code>tranrout.c</code>, and hooks in ten SWMM5 files: 12 files, 736 lines added and 2 removed against swmm5-kw v1.3. Engine built 14 December 2026. This page built 15 December 2026.</p>
+      <p>EPA SWMM 5.2.4 with a fourth routing method, <code>FLOW_ROUTING TRANSPORT</code>: the SWMM 4.4H Transport block's conduit routing, with all of SWMM5's objects around it. It is built on swmm5-kw v1.3.1, the KW/SF extension, which lets kinematic wave split junctions and iterate loops.</p>
+      <p>The engine change is one new C file, <code>tranrout.c</code>, and hooks in ten SWMM5 files: 12 files, 736 lines added and 2 removed against swmm5-kw v1.3.1. Engine built 14 December 2026 on swmm5-kw v1.3 and rebuilt 24 December 2026 on v1.3.1, which corrects the opt-in ENVELOPE option. This page rebuilt 24 December 2026.</p>
       <h3>The engine in this page</h3>
       <div class="tablewrap"><table class="t" id="aboutEngine"></table></div>
       <h3>Turning it on in your own runs</h3>
@@ -189,7 +189,7 @@ article.essay .qs li{margin-bottom:8px}
       <ul class="small">
         <li>Technical summary for AI and engineers: <a href="swmm5-transport.md" id="mdLink">swmm5-transport.md</a> (opens the copy inside this page when the file is not beside it)</li>
         <li>Engine source, tests and results: <a href="https://github.com/SWMMBobSWMM6/swmm5-transport" target="_blank" rel="noopener">github.com/SWMMBobSWMM6/swmm5-transport</a></li>
-        <li>Base engine: <a href="https://github.com/SWMMBobSWMM6/swmm5-kw" target="_blank" rel="noopener">SWMMBobSWMM6/swmm5-kw</a> v1.3, EPA SWMM 5.2.4 plus the KW/SF extension</li>
+        <li>Base engine: <a href="https://github.com/SWMMBobSWMM6/swmm5-kw" target="_blank" rel="noopener">SWMMBobSWMM6/swmm5-kw</a> v1.3.1, EPA SWMM 5.2.4 plus the KW/SF extension</li>
         <li>Reference: SWMM 4.4H, <a href="https://github.com/SWMMEnablement/WCH_2004_SWMM44H" target="_blank" rel="noopener">SWMMEnablement/WCH_2004_SWMM44H</a> (W. C. Huber's 2004 patch set): ROUTE.FOR, TRANS.FOR, FIRST.FOR</li>
         <li>EPA SWMM 5.2.4: US EPA, public domain</li>
         <li>Browser WASI shim: @bjorn3/browser_wasi_shim 0.4.2 (MIT or Apache-2.0)</li>
@@ -198,9 +198,9 @@ article.essay .qs li{margin-bottom:8px}
     <div class="card">
       <p class="kicker">AI use</p>
       <h2>How this was made</h2>
-      <p>swmm5-transport was built with Claude, Anthropic's AI model, on 14 and 15 December 2026, at the request and under the direction of Robert (Bob) Dickinson. He chose the problem and supplied the SWMM 4.4H source and the swmm5-kw engine it extends. Responsibility for the work is his.</p>
+      <p>swmm5-transport was built with Claude, Anthropic's AI model, on 14 and 15 December 2026, and moved to swmm5-kw v1.3.1 on 24 December 2026, at the request and under the direction of Robert (Bob) Dickinson. He chose the problem and supplied the SWMM 4.4H source and the swmm5-kw engine it extends. Responsibility for the work is his.</p>
       <p><b>What Claude did.</b> It read the Transport Fortran and wrote <code>tranrout.c</code> and its hooks. It built SWMM 4.4H with gfortran, wrote the harness and the eleven paired networks, and wrote the null-effect and corpus scripts. It ran them all, built the WebAssembly engine and wrote this page, its figures and the Doc essay.</p>
-      <p><b>How the results were checked.</b> The checks are mechanical. Hydrographs are scored step by step against SWMM 4.4H's printed output. The .out and .rpt files are compared byte for byte against swmm5-kw v1.3, and WebAssembly against a native build. The corpus runs are counted by script. No person has yet reviewed the C changes line by line or rerun the SWMM4 comparisons independently.</p>
+      <p><b>How the results were checked.</b> The checks are mechanical. Hydrographs are scored step by step against SWMM 4.4H's printed output. The .out and .rpt files are compared byte for byte against swmm5-kw v1.3.1, and WebAssembly against a native build. The corpus runs are counted by script. No person has yet reviewed the C changes line by line or rerun the SWMM4 comparisons independently.</p>
       <h3>What this does not show</h3>
       <p class="small">Transport has no water level: no backwater, no tailwater, no reverse flow, no pressure flow. A surcharged junction keeps its water without limit, so nothing floods at a junction. Use TRANSPORT to reproduce or screen Transport-era work, never where tailwater decides the answer.</p>
     </div>
@@ -222,7 +222,7 @@ article.essay .qs li{margin-bottom:8px}
 <footer class="prov">
   <div class="wrap">
     <span><b>Reference:</b> SWMM 4.4H printed hydrographs, NSE 1.0000 on 11 networks</span>
-    <span><b>Parity:</b> Transport off is swmm5-kw v1.3 byte for byte (160 of 160 runs)</span>
+    <span><b>Parity:</b> Transport off is swmm5-kw v1.3.1 byte for byte (160 of 160 runs)</span>
     <span><b>What this does not show:</b> backwater, reverse flow or pressure flow</span>
     <span><b>AI use:</b> built with Claude; see About</span>
   </div>

@@ -1,0 +1,74 @@
+diff --git a/src/solver/flowrout.c b/src/solver/flowrout.c
+index 761763a..1bee428 100644
+--- a/src/solver/flowrout.c
++++ b/src/solver/flowrout.c
+@@ -113,7 +113,7 @@ void flowrout_init(int routingModel)
+                 if ( kwmod_isSplitNode(j) && Node[j].degree > 1 ) nMulti++;
+             report_writeLine("");
+             report_writeLine("*******************************************");
+-            report_writeLine("KW/SF extension v1.3 (modified engine, kwmod.c)");
++            report_writeLine("KW/SF extension v1.3.1 (modified engine, kwmod.c)");
+             report_writeLine("*******************************************");
+             if ( KwFromPragma || KwPragmaBad[0] )
+             {
+diff --git a/src/solver/funcs.h b/src/solver/funcs.h
+index 3a3e09a..ce61f5f 100644
+--- a/src/solver/funcs.h
++++ b/src/solver/funcs.h
+@@ -230,6 +230,7 @@ extern long  KwStamp;
+ int     kwmod_init(void);
+ void    kwmod_close(void);
+ int     kwmod_canSplit(int node);
++double  kwmod_risingAofS(TXsect* xsect, double s);   // v1.3.1, ENVELOPE inlet area
+ void    kwmod_markSplitNode(int node);
+ int     kwmod_isSplitNode(int node);
+ int     kwmod_isRegNode(int node);
+diff --git a/src/solver/kinwave.c b/src/solver/kinwave.c
+index 8b756f1..3bad6d7 100644
+--- a/src/solver/kinwave.c
++++ b/src/solver/kinwave.c
+@@ -130,9 +130,14 @@ int kinwave_execute(int j, double* qinflow, double* qoutflow, double tStep)
+     a2 = Conduit[k].a2 / Afull;
+ 
+     // --- ENVELOPE: inlet area on the rising limb of S(A), up to its peak
++    //     (v1.3.1: between full and maximum flow xsect_getAofS returns the
++    //     falling-limb area -- circ_getAofS returns aFull, invLookup searches
++    //     the table above its maximum, generic_getAofS brackets [aMax, aFull] --
++    //     so the rising-limb area is found by bisection on [0, aMax])
+     if ( KwFeatures & KWF_ENVELOPE )
+     {
+         if ( qin >= Beta1 * pXsect->sMax ) ain = xsect_getAmax(pXsect) / Afull;
++        else if ( qin/Beta1 > pXsect->sFull ) ain = kwmod_risingAofS(pXsect, qin/Beta1) / Afull;
+         else ain = xsect_getAofS(pXsect, qin/Beta1) / Afull;
+         if ( ain > 1.0 ) ain = 1.0;
+     }
+diff --git a/src/solver/kwmod.c b/src/solver/kwmod.c
+index cc62be0..79269da 100644
+--- a/src/solver/kwmod.c
++++ b/src/solver/kwmod.c
+@@ -143,6 +143,25 @@ static double inletQ(int L, double h, double cap)
+     return lo * nb;
+ }
+ 
++//=============================================================================
++//  v1.3.1: the area on the rising limb of S(A) that carries section factor s,
++//  for sFull < s < sMax, by bisection on [0, aMax] where S(A) rises.
++//  xsect_getAofS returns the falling-limb area there (see kinwave.c, ENVELOPE).
++double kwmod_risingAofS(TXsect* xsect, double s)
++{
++    double lo = 0.0, hi = xsect_getAmax(xsect), mid;
++    int i;
++    if ( s <= 0.0 ) return 0.0;
++    if ( s >= xsect->sMax ) return hi;
++    for ( i = 0; i < 60; i++ )
++    {
++        mid = 0.5 * (lo + hi);
++        if ( xsect_getSofA(xsect, mid) < s ) lo = mid; else hi = mid;
++        if ( hi - lo <= 1.0e-10 * xsect->aFull ) break;
++    }
++    return 0.5 * (lo + hi);
++}
++
+ static double branchQ(int L, double y, double cap)
+ {
+     int k = Link[L].subIndex;
